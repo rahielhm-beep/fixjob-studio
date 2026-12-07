@@ -280,6 +280,11 @@ function requireAuth(actionFn) {
   }
 }
 
+function backFromCheckout() {
+  const dest = (previousScreen && previousScreen !== 'checkout' && previousScreen !== 'profile') ? previousScreen : 'orders';
+  switchScreen(dest);
+}
+
 // NAVIGATION & HEADER
 function switchScreen(screen) {
   if (screen !== 'checkout' && screen !== 'profile') {
@@ -291,11 +296,8 @@ function switchScreen(screen) {
   screens.forEach(s => {
     const el = document.getElementById('screen' + s.charAt(0).toUpperCase() + s.slice(1));
     if (el) {
-      el.classList.toggle('hidden', s !== screen);
-      if (s === 'jobDetail' || s === 'matcher') {
-        if (s === screen) el.classList.add('flex');
-        else el.classList.remove('flex');
-      }
+      const isCurrent = s === screen;
+      el.classList.toggle('hidden', !isCurrent);
     }
   });
 

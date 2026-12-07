@@ -23,8 +23,8 @@ fun LivePreviewScreen(
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = true
-                    settings.loadWithOverviewMode = true
-                    settings.useWideViewPort = true
+                    settings.useWideViewPort = false
+                    settings.loadWithOverviewMode = false
                     webViewClient = WebViewClient()
                     webChromeClient = WebChromeClient()
                     loadUrl("file:///android_asset/fixjob/index.html")

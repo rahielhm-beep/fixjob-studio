@@ -87,34 +87,36 @@
       </div>
 
       <!-- Advanced Customer Filters (Price, Stars, Comments) -->
-      <div class="bg-white border border-border rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between text-xs font-bold text-dark">
-          <span>Filter Pros by Price, Stars &amp; Reviews</span>
-          <button onclick="resetAdvancedFilters()" class="text-[11px] text-brand font-medium">Reset</button>
+      <div class="bg-white border border-border rounded-xl p-3.5 space-y-2.5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-1.5">
+            <i data-lucide="filter" class="w-3.5 h-3.5 text-brand"></i>
+            <span class="text-xs font-bold text-dark">Filter Pros by Price, Stars &amp; Reviews</span>
+          </div>
+          <button onclick="resetAdvancedFilters()" class="text-[11px] text-brand font-semibold hover:underline">Reset</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-[10px] text-muted block mb-1">Min Stars</label>
-            <select id="filterRating" onchange="renderPros()" class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark focus:outline-none focus:border-brand">
+            <label class="text-[10px] font-semibold text-slate-600 block mb-1">Minimum Rating</label>
+            <select id="filterRating" onchange="renderPros()" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-1.5 text-xs text-dark font-medium focus:outline-none focus:border-brand">
               <option value="0">All Ratings</option>
               <option value="5.0">★ 5.0 Only</option>
-              <option value="4.5">★ 4.5+</option>
-              <option value="4.0">★ 4.0+</option>
+              <option value="4.5">★ 4.5+ Stars</option>
+              <option value="4.0">★ 4.0+ Stars</option>
             </select>
           </div>
           <div>
-            <label class="text-[10px] text-muted block mb-1">Max Rate / Budget</label>
-            <select id="filterMaxPrice" onchange="renderPros()" class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark focus:outline-none focus:border-brand">
-              <option value="999999">Any Price</option>
-              <option value="70000">Up to UGX 70k</option>
-              <option value="100000">Up to UGX 100k</option>
-              <option value="150000">Up to UGX 150k</option>
+            <label class="text-[10px] font-semibold text-slate-600 block mb-1">Max Callout Rate</label>
+            <select id="filterMaxPrice" onchange="renderPros()" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-1.5 text-xs text-dark font-medium focus:outline-none focus:border-brand">
+              <option value="999999">Any Budget</option>
+              <option value="70000">Up to UGX 70,000</option>
+              <option value="100000">Up to UGX 100,000</option>
+              <option value="150000">Up to UGX 150,000</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="text-[10px] text-muted block mb-1">Search Review Comments</label>
-          <input type="text" id="filterReviewSearch" oninput="renderPros()" placeholder="Filter by review comments (e.g. pump, solar, clean)..." class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-1.5 text-xs text-dark placeholder-slate-400 focus:outline-none focus:border-brand" />
+          <input type="text" id="filterReviewSearch" oninput="renderPros()" placeholder="🔍 Search reviews (e.g. pump, solar, clean)..." class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark placeholder-slate-400 focus:outline-none focus:border-brand" />
         </div>
       </div>
 
@@ -284,7 +286,7 @@
     <!-- SCREEN 5: CHECKOUT & MOMO ESCROW -->
     <main id="screenCheckout" class="hidden flex-1 pb-8 bg-canvas">
       <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3 flex items-center justify-between">
-        <button onclick="switchScreen(previousScreen || 'explore')" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+        <button onclick="backFromCheckout()" class="p-1 -ml-1 text-slate-700 hover:text-dark">
           <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </button>
         <span class="text-xs font-bold text-dark">Confirm & Pay</span>
