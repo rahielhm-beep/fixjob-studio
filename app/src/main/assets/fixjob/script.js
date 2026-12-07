@@ -40,13 +40,23 @@ let matcherState = {
 };
 
 function loadState() {
+  let parsed = null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) parsed = JSON.parse(raw);
   } catch (e) {}
-  const seed = getSeedData();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-  return seed;
+  if (!parsed) parsed = getSeedData();
+
+  if (parsed.pros) {
+    parsed.pros.forEach(p => {
+      if (!p.subscriptionStatus) p.subscriptionStatus = 'ACTIVE';
+      if (!p.subscriptionFeeUgx) p.subscriptionFeeUgx = 20000;
+      if (!p.subscriptionDueDate) p.subscriptionDueDate = '2026-04-15';
+      if (p.graceDaysLeft === undefined) p.graceDaysLeft = 3;
+      if (p.reminderSent === undefined) p.reminderSent = false;
+    });
+  }
+  return parsed;
 }
 
 function saveState() {
@@ -417,18 +427,40 @@ function handleSort(val) {
   renderPros();
 }
 
+function resetAdvancedFilters() {
+  if (document.getElementById('filterRating')) document.getElementById('filterRating').value = '0';
+  if (document.getElementById('filterMaxPrice')) document.getElementById('filterMaxPrice').value = '999999';
+  if (document.getElementById('filterReviewSearch')) document.getElementById('filterReviewSearch').value = '';
+  renderPros();
+}
+
 function renderPros() {
   renderCategoryTabs();
+  const minRating = Number(document.getElementById('filterRating')?.value || 0);
+  const maxPrice = Number(document.getElementById('filterMaxPrice')?.value || 999999);
+  const reviewSearch = (document.getElementById('filterReviewSearch')?.value || '').trim().toLowerCase();
+
   let filtered = state.pros.filter(p => {
+    if (p.subscriptionStatus === 'DISQUALIFIED' || p.subscriptionStatus === 'FROZEN') return false;
     if (selectedCategory !== 'All' && p.category !== selectedCategory) return false;
     if (currentDivision !== 'Kampala') {
       const covers = (p.divisions || []).includes(currentDivision) || p.baseLocation.toLowerCase().includes(currentDivision.toLowerCase());
       if (!covers) return false;
     }
+    if (p.rating < minRating) return false;
+    if (p.baseRateUgx > maxPrice) return false;
+
     if (searchQuery) {
       const blob = (p.businessName + ' ' + p.category + ' ' + p.bio + ' ' + p.baseLocation).toLowerCase();
       if (!blob.includes(searchQuery)) return false;
     }
+
+    if (reviewSearch) {
+      const reviewBlob = (p.reviews || []).map(r => r.author + ' ' + r.neighborhood + ' ' + r.text).join(' ').toLowerCase();
+      const matchBio = (p.businessName + ' ' + p.bio + ' ' + p.category).toLowerCase();
+      if (!reviewBlob.includes(reviewSearch) && !matchBio.includes(reviewSearch)) return false;
+    }
+
     return true;
   });
 
@@ -442,7 +474,7 @@ function renderPros() {
     list.innerHTML = `
       <div class="bg-white border border-border rounded-xl p-6 text-center">
         <p class="text-xs font-bold text-dark">No pros match your filters</p>
-        <p class="text-[11px] text-muted mt-1">Try selecting "Kampala (All)" or posting a custom job request.</p>
+        <p class="text-[11px] text-muted mt-1">Try resetting filters or selecting "Kampala (All)".</p>
       </div>`;
     return;
   }
@@ -1327,6 +1359,110 @@ function getProMetrics(pro) {
   };
 }
 
+function renderProSubscriptionBanner() {
+  const pro = getCurrentProProfile();
+  const banner = document.getElementById('proSubscriptionBanner');
+  if (!pro || !banner) return;
+
+  const status = pro.subscriptionStatus || 'ACTIVE';
+  let badgeHtml = '';
+  let cardBg = 'bg-white border-border';
+  let actionButtons = '';
+
+  if (status === 'ACTIVE') {
+    badgeHtml = `<span class="bg-emerald-50 text-success border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center space-x-1"><span class="w-1.5 h-1.5 rounded-full bg-success"></span><span>Active Subscription (UGX 20,000 / mo)</span></span>`;
+    cardBg = 'bg-white border-emerald-200';
+    actionButtons = `
+      <div class="flex items-center space-x-2 pt-1">
+        <button onclick="payProSubscription()" class="bg-success hover:bg-emerald-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg flex-1">Pay Next Month (UGX 20k)</button>
+        <button onclick="simulateSubscriptionReminder()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium px-2.5 py-1.5 rounded-lg">Test Reminder</button>
+      </div>
+    `;
+  } else if (status === 'GRACE_PERIOD') {
+    badgeHtml = `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center space-x-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>⚠️ Grace Period · ${pro.graceDaysLeft} Days Left</span></span>`;
+    cardBg = 'bg-amber-50/50 border-amber-300';
+    actionButtons = `
+      <p class="text-[11px] text-amber-800 font-medium">Reminder sent: Monthly subscription (UGX 20,000 / 20shl) delayed. Please pay within 3 days or your account will be frozen.</p>
+      <div class="flex items-center space-x-2 pt-1">
+        <button onclick="payProSubscription()" class="bg-brand hover:bg-brand-dark text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg flex-1">Pay UGX 20,000 Now</button>
+        <button onclick="simulateSubscriptionFreeze()" class="bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-medium px-2.5 py-1.5 rounded-lg">Test Freeze</button>
+      </div>
+    `;
+  } else if (status === 'FROZEN') {
+    badgeHtml = `<span class="bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center space-x-1"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span><span>❄️ Account Frozen (Unpaid Fee)</span></span>`;
+    cardBg = 'bg-red-50/70 border-red-300';
+    actionButtons = `
+      <p class="text-[11px] text-red-800 font-medium">Your account is frozen because the monthly subscription (UGX 20,000 / 20shl) was not paid after the 3-day grace period. You cannot receive or quote for customer works.</p>
+      <div class="pt-1">
+        <button onclick="payProSubscription()" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-2 rounded-lg text-xs">Pay UGX 20,000 to Unfreeze Account</button>
+      </div>
+    `;
+  } else {
+    badgeHtml = `<span class="bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold">🚫 Disqualified</span>`;
+    cardBg = 'bg-slate-50 border-slate-300';
+    actionButtons = `
+      <p class="text-[11px] text-muted font-medium">Your pro account is disqualified / no longer active.</p>
+      <button onclick="payProSubscription();" class="mt-2 w-full bg-brand text-white text-xs font-bold py-1.5 rounded-lg">Reactivate Pro Account</button>
+    `;
+  }
+
+  banner.innerHTML = `
+    <div class="border ${cardBg} rounded-xl p-3.5 space-y-2 shadow-xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-dark">Pro Subscription (UGX 20,000 / mo)</span>
+        ${badgeHtml}
+      </div>
+      <p class="text-[11px] text-muted">Mandatory booking &amp; lead access subscription. Due: ${escapeHtml(pro.subscriptionDueDate || '2026-04-15')}</p>
+      ${actionButtons}
+      <div class="flex items-center justify-between pt-1 border-t border-slate-100/60 text-[10px] text-muted">
+        <span>Support: +256 800 100</span>
+        <button onclick="disqualifyProAccount()" class="text-red-600 font-medium hover:underline">Stop Service / Disqualify</button>
+      </div>
+    </div>
+  `;
+}
+
+function payProSubscription() {
+  const pro = getCurrentProProfile();
+  if (!pro) return;
+  pro.subscriptionStatus = 'ACTIVE';
+  pro.graceDaysLeft = 3;
+  pro.reminderSent = false;
+  pro.subscriptionDueDate = '2026-05-15';
+  saveState();
+  showToast('Monthly subscription of UGX 20,000 paid successfully via Mobile Money!');
+  renderProLeads();
+}
+
+function simulateSubscriptionReminder() {
+  const pro = getCurrentProProfile();
+  if (!pro) return;
+  pro.subscriptionStatus = 'GRACE_PERIOD';
+  pro.graceDaysLeft = 3;
+  pro.reminderSent = true;
+  saveState();
+  showToast('Reminder sent: 3-day grace period started for UGX 20,000 subscription.', 'error');
+  renderProLeads();
+}
+
+function simulateSubscriptionFreeze() {
+  const pro = getCurrentProProfile();
+  if (!pro) return;
+  pro.subscriptionStatus = 'FROZEN';
+  saveState();
+  showToast('Subscription unpaid after 3 days. Pro account is now FROZEN.', 'error');
+  renderProLeads();
+}
+
+function disqualifyProAccount() {
+  const pro = getCurrentProProfile();
+  if (!pro) return;
+  pro.subscriptionStatus = 'DISQUALIFIED';
+  saveState();
+  showToast('Pro account disqualified and removed from marketplace.', 'error');
+  renderProLeads();
+}
+
 function scoreQuoteForWinRank(quote) {
   const pro = state.pros.find(p => p.id === quote.proId);
   const ratingScore = (pro ? pro.rating : 4.5) * 20;
@@ -1360,6 +1496,8 @@ function renderProLeads() {
   document.getElementById('proLeadsWalletPill').innerText = formatUgx(pro.availableBalanceUgx);
   document.getElementById('proAvailDot').className = 'w-2 h-2 rounded-full ' + (pro.isAvailable ? 'bg-success' : 'bg-slate-400');
   document.getElementById('proAvailText').innerText = pro.isAvailable ? 'Available' : 'Paused';
+
+  renderProSubscriptionBanner();
 
   const metrics = getProMetrics(pro);
   document.getElementById('proPerformanceBanner').innerHTML = `
@@ -1467,6 +1605,11 @@ function openUnlockLeadModal(jobId) {
   const job = state.jobs.find(j => j.id === jobId);
   const pro = getCurrentProProfile();
   if (!job || !pro) return;
+
+  if (pro.subscriptionStatus === 'FROZEN' || pro.subscriptionStatus === 'DISQUALIFIED') {
+    showToast('Subscription required: Your account is frozen/disqualified. Pay UGX 20,000 monthly subscription to unlock leads.', 'error');
+    return;
+  }
 
   const pricing = calculateLeadPricing(job);
   const balance = pro.availableBalanceUgx || 0;

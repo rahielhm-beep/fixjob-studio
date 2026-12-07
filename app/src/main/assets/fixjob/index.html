@@ -86,6 +86,38 @@
         </button>
       </div>
 
+      <!-- Advanced Customer Filters (Price, Stars, Comments) -->
+      <div class="bg-white border border-border rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-dark">
+          <span>Filter Pros by Price, Stars &amp; Reviews</span>
+          <button onclick="resetAdvancedFilters()" class="text-[11px] text-brand font-medium">Reset</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-muted block mb-1">Min Stars</label>
+            <select id="filterRating" onchange="renderPros()" class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark focus:outline-none focus:border-brand">
+              <option value="0">All Ratings</option>
+              <option value="5.0">★ 5.0 Only</option>
+              <option value="4.5">★ 4.5+</option>
+              <option value="4.0">★ 4.0+</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] text-muted block mb-1">Max Rate / Budget</label>
+            <select id="filterMaxPrice" onchange="renderPros()" class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark focus:outline-none focus:border-brand">
+              <option value="999999">Any Price</option>
+              <option value="70000">Up to UGX 70k</option>
+              <option value="100000">Up to UGX 100k</option>
+              <option value="150000">Up to UGX 150k</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] text-muted block mb-1">Search Review Comments</label>
+          <input type="text" id="filterReviewSearch" oninput="renderPros()" placeholder="Filter by review comments (e.g. pump, solar, clean)..." class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-1.5 text-xs text-dark placeholder-slate-400 focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+
       <!-- Sort & Count -->
       <div class="flex items-center justify-between text-xs text-muted pt-0.5">
         <span id="resultsCount">0 verified pros</span>
@@ -413,6 +445,7 @@
           <button onclick="setProLeadsTab('sent')" id="tabProLeadsSent" class="pro-leads-tab pb-2.5 border-b-2 border-transparent text-muted">Sent Quotes</button>
         </div>
       </div>
+      <div id="proSubscriptionBanner" class="px-4 pt-3"></div>
       <div id="proPerformanceBanner" class="px-4 pt-3"></div>
       <div class="px-4 py-3.5 space-y-3" id="proLeadsList"></div>
     </main>

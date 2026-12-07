@@ -220,6 +220,11 @@ function getSeedData() {
         jobsWonBaseline: 6,
         unlockedJobIds: ['job_seed_1', 'job_seed_3'],
         workPhoto: 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=800',
+        subscriptionStatus: 'ACTIVE', // 'ACTIVE', 'GRACE_PERIOD', 'FROZEN', 'DISQUALIFIED'
+        subscriptionFeeUgx: 20000,
+        subscriptionDueDate: '2026-04-15',
+        graceDaysLeft: 3,
+        reminderSent: false,
         services: [
           { id: 'svc_10', title: 'Emergency Leak & Drain Unblock', price: 70000, unit: 'callout', desc: 'Kitchen, bathroom & septic line clearing.' }
         ],
