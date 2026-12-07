@@ -312,4 +312,34 @@ class FixjobViewModel : ViewModel() {
     fun updateFilters(minRating: Double, maxPrice: Double, reviewSearch: String) {
         _state.update { it.copy(filterRating = minRating, filterMaxPrice = maxPrice, filterReviewSearch = reviewSearch) }
     }
+
+    fun signOut() {
+        _state.update { it.copy(currentUserId = null, currentScreen = AppScreen.EXPLORE) }
+    }
+
+    fun signIn(phone: String): Boolean {
+        val found = _state.value.users.find { it.phone == phone || it.phone.replace("+256", "") == phone.replace("+256", "") }
+        if (found != null) {
+            _state.update { it.copy(currentUserId = found.id, currentScreen = AppScreen.EXPLORE) }
+            return true
+        }
+        return false
+    }
+
+    fun signUp(name: String, phone: String, role: String, division: String, neighborhood: String): User {
+        val newUser = User(
+            id = "user_" + System.currentTimeMillis(),
+            name = name,
+            phone = phone,
+            role = role,
+            activeMode = role,
+            division = division,
+            neighborhood = neighborhood,
+            momoProvider = "MTN",
+            momoNumber = phone,
+            isVerified = true
+        )
+        _state.update { it.copy(users = it.users + newUser, currentUserId = newUser.id, currentScreen = AppScreen.EXPLORE) }
+        return newUser
+    }
 }

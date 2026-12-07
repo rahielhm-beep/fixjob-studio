@@ -36,6 +36,16 @@ fun ExploreNativeScreen(
     val currentUser = state.users.find { it.id == state.currentUserId }
     val isProMode = currentUser?.activeMode == "PRO"
 
+    var showSignInDialog by remember { mutableStateOf(false) }
+    var showSignUpDialog by remember { mutableStateOf(false) }
+    var signInPhone by remember { mutableStateOf("+256772123456") }
+
+    var signUpName by remember { mutableStateOf("") }
+    var signUpPhone by remember { mutableStateOf("") }
+    var signUpDivision by remember { mutableStateOf("Nakawa") }
+    var signUpNeighborhood by remember { mutableStateOf("Ntinda") }
+    var signUpRole by remember { mutableStateOf("CUSTOMER") }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -45,8 +55,7 @@ fun ExploreNativeScreen(
                         Text("Fixjob.", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color(0xFF0F172A))
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFFF1F5F9),
-                            modifier = Modifier.clickable { /* open division menu */ }
+                            color = Color(0xFFF1F5F9)
                         ) {
                             Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Outlined.LocationOn, contentDescription = null, modifier = Modifier.size(12.dp), tint = Color.Gray)
@@ -58,19 +67,34 @@ fun ExploreNativeScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { currentUser?.let { viewModel.toggleUserMode(it.id) } }) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = if (isProMode) "P" else (currentUser?.name?.take(1) ?: "C"),
-                                    color = Color.White,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                    if (currentUser == null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { showSignInDialog = true }) {
+                                Text("Sign In", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Button(
+                                onClick = { showSignUpDialog = true },
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text("Sign Up", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    } else {
+                        IconButton(onClick = { currentUser.let { viewModel.toggleUserMode(it.id) } }) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = if (isProMode) "P" else currentUser.name.take(1).uppercase(),
+                                        color = Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }
@@ -88,18 +112,6 @@ fun ExploreNativeScreen(
                         label = { Text("Leads") }
                     )
                     NavigationBarItem(
-                        selected = state.currentScreen == AppScreen.PRO_JOBS,
-                        onClick = { viewModel.switchScreen(AppScreen.PRO_JOBS) },
-                        icon = { Icon(Icons.Outlined.Work, contentDescription = null) },
-                        label = { Text("Jobs") }
-                    )
-                    NavigationBarItem(
-                        selected = state.currentScreen == AppScreen.PRO_WALLET,
-                        onClick = { viewModel.switchScreen(AppScreen.PRO_WALLET) },
-                        icon = { Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null) },
-                        label = { Text("Wallet") }
-                    )
-                    NavigationBarItem(
                         selected = state.currentScreen == AppScreen.ACCOUNT,
                         onClick = { viewModel.switchScreen(AppScreen.ACCOUNT) },
                         icon = { Icon(Icons.Outlined.Person, contentDescription = null) },
@@ -111,12 +123,6 @@ fun ExploreNativeScreen(
                         onClick = { viewModel.switchScreen(AppScreen.EXPLORE) },
                         icon = { Icon(Icons.Outlined.Explore, contentDescription = null) },
                         label = { Text("Explore") }
-                    )
-                    NavigationBarItem(
-                        selected = state.currentScreen == AppScreen.POST_JOB,
-                        onClick = { viewModel.switchScreen(AppScreen.POST_JOB) },
-                        icon = { Icon(Icons.Outlined.AddCircleOutline, contentDescription = null) },
-                        label = { Text("Post Job") }
                     )
                     NavigationBarItem(
                         selected = state.currentScreen == AppScreen.ORDERS,
@@ -296,6 +302,109 @@ fun ExploreNativeScreen(
                 ProCardItem(pro = pro, onSelect = { viewModel.selectPro(pro.id) })
             }
         }
+    }
+
+    // Sign In Dialog
+    if (showSignInDialog) {
+        AlertDialog(
+            onDismissRequest = { showSignInDialog = false },
+            title = { Text("Sign In to Fixjob", fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Enter your registered phone number:", fontSize = 12.sp)
+                    OutlinedTextField(
+                        value = signInPhone,
+                        onValueChange = { signInPhone = it },
+                        label = { Text("Phone Number (+256...)") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val success = viewModel.signIn(signInPhone)
+                        if (success) showSignInDialog = false
+                    },
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("Sign In")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignInDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Sign Up Dialog
+    if (showSignUpDialog) {
+        AlertDialog(
+            onDismissRequest = { showSignUpDialog = false },
+            title = { Text("Create Fixjob Account", fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = signUpName,
+                        onValueChange = { signUpName = it },
+                        label = { Text("Full Name") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    OutlinedTextField(
+                        value = signUpPhone,
+                        onValueChange = { signUpPhone = it },
+                        label = { Text("Phone Number") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    OutlinedTextField(
+                        value = signUpNeighborhood,
+                        onValueChange = { signUpNeighborhood = it },
+                        label = { Text("Neighborhood / Area") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { signUpRole = "CUSTOMER" },
+                            colors = ButtonDefaults.buttonColors(containerColor = if (signUpRole == "CUSTOMER") MaterialTheme.colorScheme.primary else Color(0xFFF1F5F9)),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Customer", color = if (signUpRole == "CUSTOMER") Color.White else Color(0xFF334155), fontSize = 11.sp)
+                        }
+                        Button(
+                            onClick = { signUpRole = "PRO" },
+                            colors = ButtonDefaults.buttonColors(containerColor = if (signUpRole == "PRO") MaterialTheme.colorScheme.primary else Color(0xFFF1F5F9)),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Join as Pro", color = if (signUpRole == "PRO") Color.White else Color(0xFF334155), fontSize = 11.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (signUpName.isNotBlank() && signUpPhone.isNotBlank()) {
+                            viewModel.signUp(signUpName, signUpPhone, signUpRole, signUpDivision, signUpNeighborhood)
+                            showSignUpDialog = false
+                        }
+                    },
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("Register & Sign In")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignUpDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
