@@ -1,0 +1,6 @@
+{
+  "name": "Fixjob Studio",
+  "description": "Separated Fixjob web codebase with one-tap file copy access and live mobile preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

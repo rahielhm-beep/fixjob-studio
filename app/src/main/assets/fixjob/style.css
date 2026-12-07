@@ -1,0 +1,57 @@
+body {
+  background-color: #F1F5F9;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mobile-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: #F8FAFC;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+#bottomNav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.modal-overlay {
+  height: var(--vvh, 100dvh);
+  top: var(--vvt, 0px);
+  bottom: auto;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.modal-card {
+  max-height: calc(var(--vvh, 100dvh) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  .mobile-shell {
+    margin-top: 16px;
+    margin-bottom: 16px;
+    min-height: calc(100vh - 32px);
+    min-height: calc(100dvh - 32px);
+    border: 1px solid #E2E8F0;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+  }
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

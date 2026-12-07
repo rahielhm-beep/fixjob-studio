@@ -1,0 +1,2617 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fixjob — Kampala Home Services Marketplace</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#4A26D3',
+            'brand-dark': '#3B1DB3',
+            canvas: '#F8FAFC',
+            surface: '#FFFFFF',
+            dark: '#0F172A',
+            muted: '#64748B',
+            success: '#059669',
+            border: '#E2E8F0',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F1F5F9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mobile-shell {
+      min-height: 100vh;
+      max-width: 430px;
+      margin: 0 auto;
+      background: #F8FAFC;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 640px) {
+      .mobile-shell {
+        margin-top: 16px;
+        margin-bottom: 16px;
+        min-height: calc(100vh - 32px);
+        border: 1px solid #E2E8F0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+      }
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-dark">
+
+  <div class="mobile-shell" id="appShell">
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[100] max-w-[390px] w-[92%] px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium flex items-center space-x-2 transition-all">
+      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i>
+      <span id="toastText" class="flex-1"></span>
+    </div>
+
+    <!-- EXPLORE-ONLY HEADER -->
+    <header id="exploreHeader" class="sticky top-0 z-30 bg-white border-b border-border px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2 min-w-0">
+          <button onclick="switchScreen('explore')" class="text-lg font-bold tracking-tight text-dark flex-shrink-0">
+            Fixjob<span class="text-brand">.</span>
+          </button>
+          <div class="relative">
+            <button onclick="toggleDivisionMenu()" class="flex items-center space-x-1 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md transition-colors">
+              <i data-lucide="map-pin" class="w-3 h-3 text-muted"></i>
+              <span id="currentDivisionText">Kampala</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-muted"></i>
+            </button>
+            <div id="divisionDropdown" class="hidden absolute top-8 left-0 z-50 w-36 bg-white border border-border rounded-xl shadow-lg py-1">
+              <button onclick="setDivision('Kampala')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Kampala (All)</button>
+              <button onclick="setDivision('Nakawa')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Nakawa</button>
+              <button onclick="setDivision('Central')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Central</button>
+              <button onclick="setDivision('Makindye')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Makindye</button>
+              <button onclick="setDivision('Kawempe')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Kawempe</button>
+              <button onclick="setDivision('Rubaga')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Rubaga</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auth Buttons OR User Menu -->
+        <div id="headerAuthArea" class="flex items-center space-x-1.5 flex-shrink-0">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="mt-2.5 relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="handleSearch(this.value)"
+          placeholder="What do you need done? (plumber, Yaka, geyser...)"
+          class="w-full bg-slate-50 border border-border rounded-lg pl-9 pr-3 py-2 text-xs text-dark placeholder-slate-400 focus:outline-none focus:border-brand focus:bg-white transition-all"
+        />
+      </div>
+
+      <!-- Monochrome Category Strip -->
+      <div id="categoryTabs" class="flex space-x-4 mt-3 overflow-x-auto hide-scrollbar border-b border-transparent">
+        <!-- Rendered by JS -->
+      </div>
+    </header>
+
+    <!-- SCREEN 1: EXPLORE (THUMBTACK-STYLE PUBLIC HOME) -->
+    <main id="screenExplore" class="px-4 py-3 flex-1 pb-20 space-y-3">
+      <!-- Thumbtack Guided Project Matcher Trigger -->
+      <div class="bg-white border border-border rounded-xl p-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-xs font-bold text-dark">Compare quotes from Kampala pros</h2>
+          <p class="text-[11px] text-muted mt-0.5 truncate">Answer 3 quick questions and get matched in minutes.</p>
+        </div>
+        <button onclick="openMatcher()" class="bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-3 py-2 rounded-lg flex-shrink-0 transition-colors">
+          Get Matched
+        </button>
+      </div>
+
+      <!-- Sort & Count -->
+      <div class="flex items-center justify-between text-xs text-muted pt-0.5">
+        <span id="resultsCount">0 verified pros</span>
+        <div class="flex items-center space-x-1">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-400"></i>
+          <select id="sortSelect" onchange="handleSort(this.value)" class="bg-transparent text-xs text-slate-700 font-medium focus:outline-none cursor-pointer">
+            <option value="rating">Top rated</option>
+            <option value="rate">Lowest rate</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pros List -->
+      <div id="prosList" class="space-y-3"></div>
+    </main>
+
+    <!-- SCREEN 1B: THUMBTACK 3-STEP GUIDED SERVICE MATCHER -->
+    <main id="screenMatcher" class="hidden flex-1 flex-col bg-canvas pb-8">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3 flex items-center justify-between">
+        <button onclick="matcherBack()" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <span id="matcherStepTitle" class="text-xs font-bold text-dark">Step 1 of 3 · What do you need?</span>
+        <button onclick="switchScreen('explore')" class="text-xs text-muted hover:text-dark">Cancel</button>
+      </div>
+      <!-- Thin Progress Line -->
+      <div class="h-1 bg-slate-200 w-full">
+        <div id="matcherProgressBar" class="h-1 bg-brand transition-all duration-300" style="width: 33%"></div>
+      </div>
+
+      <div id="matcherBody" class="px-4 py-4 flex-1 space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </main>
+
+    <!-- SCREEN 2: PRO PROFILE -->
+    <main id="screenProfile" class="hidden flex-1 pb-24 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-2.5 flex items-center justify-between">
+        <button onclick="switchScreen('explore')" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <span class="text-xs font-bold text-dark">Pro Profile</span>
+        <button onclick="shareProLink()" class="p-1 text-slate-600 hover:text-dark">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="profileContent" class="space-y-3 px-4 py-3"></div>
+
+      <!-- Sticky Bottom Bar (Bottom Nav is hidden on Profile) -->
+      <div class="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-[430px] bg-white border-t border-border px-4 py-3 flex items-center space-x-2.5">
+        <button onclick="requestQuoteFromProfile()" class="px-3.5 py-3 border border-border rounded-lg text-xs font-semibold text-dark hover:bg-slate-50 transition-colors">
+          Request Quote
+        </button>
+        <button onclick="openBookingFromProfile()" class="flex-1 bg-brand hover:bg-brand-dark text-white text-xs font-bold py-3 px-4 rounded-lg flex items-center justify-between transition-colors">
+          <span id="bookVisitBtnText">Book Visit</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: POST A JOB -->
+    <main id="screenPostJob" class="hidden flex-1 pb-24 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3">
+        <h1 class="text-base font-bold text-dark">Post a Job</h1>
+        <p class="text-[11px] text-muted">Receive custom quotes from verified Kampala pros</p>
+      </div>
+
+      <form onsubmit="handlePostJobSubmit(event)" class="px-4 py-4 space-y-3.5">
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <label class="text-xs font-bold text-dark block mb-2">Service Category</label>
+          <div class="grid grid-cols-3 gap-2" id="postJobCategoryGrid"></div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Job Title</label>
+            <input type="text" id="jobTitle" required placeholder="e.g. Overhead water tank pipe leak" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Description</label>
+            <textarea id="jobDesc" rows="3" required placeholder="Describe the issue, access details, or parts already on site..." class="w-full bg-slate-50 border border-border rounded-lg p-3 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white resize-none"></textarea>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Photo (optional)</label>
+            <label class="flex items-center justify-center space-x-2 border border-dashed border-slate-300 rounded-lg p-3 cursor-pointer hover:bg-slate-50 transition-colors">
+              <i data-lucide="camera" class="w-4 h-4 text-muted"></i>
+              <span class="text-xs text-muted">Attach photo of the issue</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePostJobPhoto(this)" />
+            </label>
+            <div id="postJobPhotoPreview" class="hidden mt-2 relative w-20 h-20 rounded-lg overflow-hidden border border-border">
+              <img id="postJobPhotoImg" class="w-full h-full object-cover" />
+              <button type="button" onclick="clearPostJobPhoto()" class="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+          <label class="text-xs font-bold text-dark block">Location in Kampala</label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <span class="text-[10px] text-muted block mb-1">Division</span>
+              <select id="jobDivision" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark focus:outline-none focus:border-brand">
+                <option value="Nakawa">Nakawa</option>
+                <option value="Central">Central</option>
+                <option value="Makindye">Makindye</option>
+                <option value="Kawempe">Kawempe</option>
+                <option value="Rubaga">Rubaga</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-[10px] text-muted block mb-1">Neighborhood</span>
+              <input type="text" id="jobNeighborhood" required placeholder="e.g. Ntinda" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark focus:outline-none focus:border-brand" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1.5">When do you need this?</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectTiming('TODAY')" id="timing_TODAY" class="timing-btn py-2 px-1 rounded-lg border text-xs font-semibold border-brand bg-violet-50 text-brand">Today</button>
+              <button type="button" onclick="selectTiming('THIS_WEEK')" id="timing_THIS_WEEK" class="timing-btn py-2 px-1 rounded-lg border text-xs font-medium border-border text-slate-600 bg-white">This week</button>
+              <button type="button" onclick="selectTiming('FLEXIBLE')" id="timing_FLEXIBLE" class="timing-btn py-2 px-1 rounded-lg border text-xs font-medium border-border text-slate-600 bg-white">Flexible</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Estimated Budget (UGX, optional)</label>
+            <input type="number" id="jobBudget" placeholder="e.g. 150000" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark focus:outline-none focus:border-brand" />
+            <div class="flex space-x-1.5 mt-2">
+              <button type="button" onclick="document.getElementById('jobBudget').value=50000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">50k</button>
+              <button type="button" onclick="document.getElementById('jobBudget').value=100000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">100k</button>
+              <button type="button" onclick="document.getElementById('jobBudget').value=150000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">150k</button>
+              <button type="button" onclick="document.getElementById('jobBudget').value=250000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">250k</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-1.5 text-[11px] text-muted px-1">
+          <i data-lucide="lock" class="w-3.5 h-3.5 flex-shrink-0"></i>
+          <span>Your phone number stays private until you accept a quote.</span>
+        </div>
+
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 px-4 rounded-xl text-xs transition-colors">
+          Post Job Request
+        </button>
+      </form>
+    </main>
+
+    <!-- SCREEN 4: MY ORDERS & QUOTES -->
+    <main id="screenOrders" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 pt-3 pb-0">
+        <h1 class="text-base font-bold text-dark mb-2.5">Orders</h1>
+        <div class="grid grid-cols-3 text-center text-xs font-semibold">
+          <button onclick="setOrdersTab('active')" id="tabActiveOrders" class="orders-tab pb-2.5 border-b-2 border-brand text-brand">Active</button>
+          <button onclick="setOrdersTab('quotes')" id="tabQuotesOrders" class="orders-tab pb-2.5 border-b-2 border-transparent text-muted hover:text-dark">Quotes</button>
+          <button onclick="setOrdersTab('history')" id="tabHistoryOrders" class="orders-tab pb-2.5 border-b-2 border-transparent text-muted hover:text-dark">History</button>
+        </div>
+      </div>
+      <div class="px-4 py-3.5 space-y-3" id="ordersTabContent"></div>
+    </main>
+
+    <!-- SCREEN 5: CHECKOUT & MOMO ESCROW -->
+    <main id="screenCheckout" class="hidden flex-1 pb-8 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3 flex items-center justify-between">
+        <button onclick="switchScreen(previousScreen || 'explore')" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <span class="text-xs font-bold text-dark">Confirm & Pay</span>
+        <div class="w-5"></div>
+      </div>
+
+      <div class="px-4 py-4 space-y-3.5">
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <h2 id="checkoutTitle" class="text-xs font-bold text-dark">Service</h2>
+          <p id="checkoutProName" class="text-[11px] text-muted mt-0.5">Pro Name</p>
+        </div>
+
+        <form onsubmit="handleTriggerMomoPin(event)" class="space-y-3.5">
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-dark">Schedule & Address</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-muted block mb-1">Date</label>
+                <input type="date" id="checkoutDate" required class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark" />
+              </div>
+              <div>
+                <label class="text-[10px] text-muted block mb-1">Time Slot</label>
+                <select id="checkoutTime" class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark">
+                  <option value="10:00 AM">10:00 AM</option>
+                  <option value="12:00 PM">12:00 PM</option>
+                  <option value="02:00 PM">02:00 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] text-muted block mb-1">Kampala Address</label>
+              <input type="text" id="checkoutAddress" required placeholder="e.g. Ministers Village, Ntinda" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+            </div>
+            <div>
+              <label class="text-[10px] text-muted block mb-1">Gate / Landmark Note</label>
+              <input type="text" id="checkoutLandmark" placeholder="e.g. Green gate opposite Shell" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-dark">Payment Method</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="selectMomoProvider('MTN')" id="provider_MTN" class="p-2.5 rounded-lg border text-xs font-semibold border-brand bg-violet-50 text-brand">MTN MoMo</button>
+              <button type="button" onclick="selectMomoProvider('AIRTEL')" id="provider_AIRTEL" class="p-2.5 rounded-lg border text-xs font-medium border-border bg-white text-slate-700">Airtel Money</button>
+            </div>
+            <div>
+              <label class="text-[10px] text-muted block mb-1">Mobile Money Number</label>
+              <div class="flex items-center">
+                <span class="bg-slate-100 border border-r-0 border-border text-slate-600 px-2.5 py-2 text-xs rounded-l-lg">+256</span>
+                <input type="text" id="checkoutPhone" required placeholder="772123456" class="w-full bg-slate-50 border border-border rounded-r-lg px-3 py-2 text-xs text-dark" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between text-muted">
+              <span>Service Fee</span>
+              <span id="breakdownService" class="font-semibold text-dark">UGX 0</span>
+            </div>
+            <div class="flex justify-between text-muted">
+              <span>Escrow Protection (5%)</span>
+              <span id="breakdownEscrow">UGX 0</span>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex justify-between font-bold text-dark text-sm">
+              <span>Total</span>
+              <span id="breakdownTotal" class="text-brand">UGX 0</span>
+            </div>
+            <div class="pt-1 flex items-center space-x-1.5 text-[11px] text-muted">
+              <i data-lucide="lock" class="w-3.5 h-3.5 flex-shrink-0"></i>
+              <span>Held safely in Fixjob Escrow until you confirm completion.</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3.5 px-4 rounded-xl text-xs transition-colors">
+            <span id="payBtnLabel">Pay via MoMo</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- SCREEN 6: ACTIVE JOB TRACKER & CHAT -->
+    <main id="screenJobDetail" class="hidden flex-1 flex-col bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center space-x-2 min-w-0">
+          <button onclick="exitJobDetail()" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="jobDetailCounterparty" class="text-xs font-bold text-dark truncate">Counterparty</h2>
+            <span id="jobDetailTitle" class="text-[10px] text-muted block truncate">Service</span>
+          </div>
+        </div>
+        <button onclick="openCallModal()" class="flex items-center space-x-1 border border-border bg-white hover:bg-slate-50 text-dark px-2.5 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0">
+          <i data-lucide="phone" class="w-3.5 h-3.5 text-success"></i>
+          <span>Call</span>
+        </button>
+      </div>
+
+      <!-- 4-Step Milestone Bar -->
+      <div class="bg-white border-b border-border px-4 py-3">
+        <div class="flex items-center justify-between relative">
+          <div class="absolute left-4 right-4 top-3 h-0.5 bg-slate-100 z-0"></div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_1" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">1</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">Booked</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_2" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">2</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">En route</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_3" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">3</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">Working</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_4" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">4</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">Confirm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Strip (Release Funds or Leave Review) -->
+      <div id="jobDetailActionStrip" class="hidden bg-white border-b border-border px-4 py-2.5"></div>
+
+      <!-- Chat Thread -->
+      <div id="chatMessages" class="flex-1 px-4 py-3 space-y-2.5 overflow-y-auto min-h-[260px]"></div>
+
+      <!-- Chat Composer (Bottom Nav is hidden here) -->
+      <form onsubmit="sendChatMessage(event)" class="sticky bottom-0 p-2.5 bg-white border-t border-border flex items-center space-x-2">
+        <input type="text" id="chatInput" placeholder="Write a message..." class="flex-1 bg-slate-50 border border-border rounded-full px-3.5 py-2 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+        <button type="submit" class="p-2 bg-brand hover:bg-brand-dark text-white rounded-full">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </main>
+
+    <!-- SCREEN 7: PRO LEADS & QUOTES -->
+    <main id="screenProLeads" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 pt-3 pb-0">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h1 class="text-base font-bold text-dark">Leads</h1>
+            <span id="proLeadsSubtitle" class="text-[11px] text-muted">Kampala requests</span>
+          </div>
+          <button onclick="toggleProAvailability()" id="proAvailabilityBtn" class="flex items-center space-x-2 border border-border px-2.5 py-1 rounded-full text-xs font-medium bg-white">
+            <span id="proAvailDot" class="w-2 h-2 rounded-full bg-success"></span>
+            <span id="proAvailText">Available</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 text-center text-xs font-semibold">
+          <button onclick="setProLeadsTab('new')" id="tabProLeadsNew" class="pro-leads-tab pb-2.5 border-b-2 border-brand text-brand">New Leads</button>
+          <button onclick="setProLeadsTab('sent')" id="tabProLeadsSent" class="pro-leads-tab pb-2.5 border-b-2 border-transparent text-muted">Sent Quotes</button>
+        </div>
+      </div>
+      <div class="px-4 py-3.5 space-y-3" id="proLeadsList"></div>
+    </main>
+
+    <!-- SCREEN 8: PRO JOBS -->
+    <main id="screenProJobs" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 pt-3 pb-0">
+        <div class="flex items-center justify-between mb-2.5">
+          <h1 class="text-base font-bold text-dark">Jobs</h1>
+          <button onclick="switchScreen('proWallet')" id="proJobsWalletLink" class="text-xs font-semibold text-brand">Wallet</button>
+        </div>
+        <div class="grid grid-cols-2 text-center text-xs font-semibold">
+          <button onclick="setProJobsTab('active')" id="tabProJobsActive" class="pro-jobs-tab pb-2.5 border-b-2 border-brand text-brand">Active</button>
+          <button onclick="setProJobsTab('completed')" id="tabProJobsCompleted" class="pro-jobs-tab pb-2.5 border-b-2 border-transparent text-muted">Completed</button>
+        </div>
+      </div>
+      <div class="px-4 py-3.5 space-y-3" id="proJobsList"></div>
+    </main>
+
+    <!-- SCREEN 8B: PRO WALLET -->
+    <main id="screenProWallet" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3">
+        <h1 class="text-base font-bold text-dark">MoMo Wallet</h1>
+      </div>
+      <div class="px-4 py-4 space-y-3.5">
+        <div class="bg-white border border-border rounded-xl p-4">
+          <span class="text-[11px] text-muted block">Available to Withdraw</span>
+          <span id="walletAvailable" class="text-xl font-bold text-dark mt-0.5 block">UGX 0</span>
+          <span id="walletEscrow" class="text-xs text-muted mt-1 block">Pending in escrow: UGX 0</span>
+          <button onclick="openWithdrawModal()" class="mt-3.5 w-full bg-brand hover:bg-brand-dark text-white text-xs font-bold py-2.5 rounded-lg transition-colors">
+            Withdraw to MoMo
+          </button>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <h3 class="text-xs font-bold text-dark mb-2.5">Transaction History</h3>
+          <div class="divide-y divide-slate-100 text-xs" id="walletTxList"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 9: ACCOUNT, VERIFICATION & AUTH -->
+    <main id="screenAccount" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3">
+        <h1 class="text-base font-bold text-dark">Account</h1>
+      </div>
+      <div id="accountContent" class="px-4 py-4 space-y-3.5"></div>
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-[430px] border-t border-border bg-white/95 backdrop-blur-md">
+      <div class="grid grid-cols-4 h-14" id="navTabsContainer"></div>
+    </nav>
+
+    <!-- AUTH MODAL (SIGN IN / SIGN UP) -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[430px] sm:rounded-2xl rounded-t-2xl border border-border max-h-[92vh] overflow-y-auto p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-bold text-dark">Fixjob<span class="text-brand">.</span></span>
+          <button onclick="closeAuthModal()" class="p-1 text-muted hover:text-dark">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Tabs: Sign In | Sign Up -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
+          <button type="button" onclick="switchAuthTab('signin')" id="authTabSignIn" class="py-2 rounded-md bg-white text-dark shadow-xs">Sign In</button>
+          <button type="button" onclick="switchAuthTab('signup')" id="authTabSignUp" class="py-2 rounded-md text-muted">Sign Up</button>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Phone Number</label>
+            <input type="text" id="loginPhone" required placeholder="0772123456 or +256772123456" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2.5 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Password</label>
+            <input type="password" id="loginPassword" required placeholder="Enter password" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2.5 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+          </div>
+          <p id="loginError" class="hidden text-xs text-red-600 font-medium"></p>
+          <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs transition-colors">
+            Sign In
+          </button>
+
+          <div class="pt-2 border-t border-slate-100">
+            <span class="text-[10px] text-muted block mb-1.5">Quick demo accounts (password: <code class="text-dark">password123</code>):</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="fillDemoLogin('customer')" class="text-[11px] font-medium border border-border rounded-lg py-1.5 hover:bg-slate-50 text-slate-700">Fill Customer</button>
+              <button type="button" onclick="fillDemoLogin('pro')" class="text-[11px] font-medium border border-border rounded-lg py-1.5 hover:bg-slate-50 text-slate-700">Fill Pro (Plumber)</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signUpForm" onsubmit="handleSignUp(event)" class="hidden space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1.5">Account Type</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setSignupRole('CUSTOMER')" id="signupRoleCust" class="p-2.5 rounded-lg border text-left border-brand bg-violet-50 text-brand">
+                <span class="text-xs font-bold block">I need a Pro</span>
+                <span class="text-[10px] text-muted">Hire verified fundis</span>
+              </button>
+              <button type="button" onclick="setSignupRole('PRO')" id="signupRolePro" class="p-2.5 rounded-lg border text-left border-border text-slate-700">
+                <span class="text-xs font-bold block">Join as a Pro</span>
+                <span class="text-[10px] text-muted">Get jobs in Kampala</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Full Name</label>
+              <input type="text" id="signupName" required placeholder="e.g. Sarah Nambi" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Phone (+256)</label>
+              <input type="text" id="signupPhone" required placeholder="0772000111" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Division</label>
+              <select id="signupDivision" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+                <option value="Nakawa">Nakawa</option>
+                <option value="Central">Central</option>
+                <option value="Makindye">Makindye</option>
+                <option value="Kawempe">Kawempe</option>
+                <option value="Rubaga">Rubaga</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Neighborhood</label>
+              <input type="text" id="signupNeighborhood" required placeholder="e.g. Ntinda" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <!-- Pro-only Onboarding Fields -->
+          <div id="signupProFields" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Business Name</label>
+              <input type="text" id="signupBizName" placeholder="e.g. Kampala Rapid Electric" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] font-semibold text-dark block mb-1">Primary Trade</label>
+                <select id="signupCategory" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+                  <option value="Plumbing">Plumbing</option>
+                  <option value="Electrical">Electrical</option>
+                  <option value="Cleaning">Cleaning</option>
+                  <option value="Compound">Compound</option>
+                  <option value="Painting">Painting</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-dark block mb-1">Base Rate (UGX)</label>
+                <input type="number" id="signupRate" value="60000" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Short Bio</label>
+              <input type="text" id="signupBio" placeholder="Describe your experience & tools..." class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-dark block mb-1">Password</label>
+            <input type="password" id="signupPassword" required minlength="6" placeholder="Minimum 6 characters" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+          </div>
+
+          <p id="signupError" class="hidden text-xs text-red-600 font-medium"></p>
+          <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs transition-colors">
+            Create Account
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- SEND QUOTE MODAL SHEET (PRO) -->
+    <div id="sendQuoteModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+      <form onsubmit="submitProQuote(event)" class="bg-white w-full max-w-[430px] rounded-t-2xl sm:rounded-2xl border border-border p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Send Quote</h3>
+          <button type="button" onclick="closeSendQuoteModal()" class="p-1 text-muted hover:text-dark"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="bg-slate-50 border border-border rounded-lg p-2.5">
+          <span id="quoteModalJobTitle" class="text-xs font-bold text-dark block">Job Title</span>
+          <span id="quoteModalJobMeta" class="text-[11px] text-muted">Client budget</span>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Your Quote Amount (UGX)</label>
+          <input type="number" id="quoteAmountInput" required min="10000" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-sm font-bold text-dark focus:outline-none focus:border-brand" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Arrival Time</label>
+            <select id="quoteEtaInput" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+              <option value="Today, in 1 hr">Today, in 1 hr</option>
+              <option value="Today, in 2 hrs">Today, in 2 hrs</option>
+              <option value="Today, 4:00 PM">Today, 4:00 PM</option>
+              <option value="Tomorrow morning">Tomorrow morning</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Service Warranty</label>
+            <select id="quoteWarrantyInput" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+              <option value="30-day warranty">30-day warranty</option>
+              <option value="14-day warranty">14-day warranty</option>
+              <option value="Standard check">Standard check</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Note to Client</label>
+          <textarea id="quoteNoteInput" rows="3" required placeholder="Explain what's included in your price..." class="w-full bg-slate-50 border border-border rounded-lg p-2.5 text-xs text-dark resize-none focus:outline-none focus:border-brand"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">
+          Submit Official Quote
+        </button>
+      </form>
+    </div>
+
+    <!-- MOMO PIN MODAL -->
+    <div id="momoPinModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-4 border border-border shadow-xl text-center">
+        <div class="w-11 h-11 bg-violet-50 text-brand rounded-full flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-dark">Authorize MoMo Escrow</h3>
+          <p id="momoPinDesc" class="text-xs text-muted mt-1">Enter your PIN to authorize payment.</p>
+        </div>
+        <input type="password" id="momoPinInput" maxlength="4" value="1234" class="w-32 mx-auto block text-center tracking-widest text-lg font-bold border border-border rounded-lg py-1.5 bg-slate-50 focus:outline-none focus:border-brand" />
+        <div class="space-y-2">
+          <button onclick="confirmMomoPayment()" class="w-full bg-brand hover:bg-brand-dark text-white text-xs font-bold py-3 rounded-lg">Confirm Payment</button>
+          <button onclick="closeMomoPinModal()" class="w-full text-muted text-xs py-1">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALL MODAL (ONLY UNLOCKED IN ACTIVE FUNDED BOOKING) -->
+    <div id="callProModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 border border-border shadow-xl text-center">
+        <h3 class="text-sm font-bold text-dark">Direct Phone Call</h3>
+        <p class="text-xs text-muted">Escrow is funded. You can call directly to coordinate arrival:</p>
+        <div id="callPhoneDisplay" class="bg-slate-50 p-2.5 rounded-lg border border-border text-sm font-bold text-dark">+256 782 998877</div>
+        <a id="callPhoneLink" href="tel:+256782998877" class="block w-full bg-success text-white text-xs font-bold py-2.5 rounded-lg">Dial Number</a>
+        <button onclick="document.getElementById('callProModal').classList.add('hidden')" class="w-full text-muted text-xs py-1">Close</button>
+      </div>
+    </div>
+
+    <!-- COMPLETE & UPLOAD PROOF MODAL (PRO) -->
+    <div id="completeProofModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+      <form onsubmit="submitCompleteProof(event)" class="bg-white w-full max-w-[430px] rounded-t-2xl sm:rounded-2xl border border-border p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Complete Job & Submit Proof</h3>
+          <button type="button" onclick="document.getElementById('completeProofModal').classList.add('hidden')" class="p-1 text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <p class="text-xs text-muted">Attach a completion note (and optional photo) so the client can verify and release escrow.</p>
+        <textarea id="proofNoteInput" rows="2" required placeholder="e.g. Replaced pressure switch and tested at 2.5 bar." class="w-full bg-slate-50 border border-border rounded-lg p-2.5 text-xs text-dark resize-none"></textarea>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">Mark Done & Notify Client</button>
+      </form>
+    </div>
+
+    <!-- WITHDRAW MODAL (PRO) -->
+    <div id="withdrawModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+      <form onsubmit="submitWithdrawal(event)" class="bg-white w-full max-w-[430px] rounded-t-2xl sm:rounded-2xl border border-border p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Withdraw to Mobile Money</h3>
+          <button type="button" onclick="closeWithdrawModal()" class="p-1 text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Amount (UGX)</label>
+          <input type="number" id="withdrawAmountInput" required min="5000" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-sm font-bold text-dark" />
+          <span id="withdrawMaxHint" class="text-[11px] text-muted mt-1 block"></span>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Destination Number</label>
+          <input type="text" id="withdrawPhoneInput" required class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+        </div>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">Confirm Withdrawal</button>
+      </form>
+    </div>
+
+    <!-- REVIEW MODAL (CUSTOMER) -->
+    <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+      <form onsubmit="submitReview(event)" class="bg-white w-full max-w-[430px] rounded-t-2xl sm:rounded-2xl border border-border p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Rate Pro</h3>
+          <button type="button" onclick="document.getElementById('reviewModal').classList.add('hidden')" class="p-1 text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex space-x-2" id="reviewStarPicker"></div>
+        <textarea id="reviewCommentInput" rows="3" required placeholder="How was the work quality and timeliness?" class="w-full bg-slate-50 border border-border rounded-lg p-2.5 text-xs text-dark resize-none"></textarea>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">Submit Review</button>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fixjob_ug_v1';
+
+    function getSeedData() {
+      return {
+        currentUserId: null, // Logged out initially so Sign In / Sign Up buttons shine
+        users: [
+          {
+            id: 'user_cust_1',
+            name: 'Brian Kigozi',
+            phone: '+256772123456',
+            password: 'password123',
+            role: 'CUSTOMER',
+            activeMode: 'CUSTOMER',
+            division: 'Nakawa',
+            neighborhood: 'Ntinda, Ministers Village',
+            momoProvider: 'MTN',
+            momoNumber: '+256772123456',
+            isVerified: true
+          },
+          {
+            id: 'user_pro_1',
+            name: 'Joseph Mukasa',
+            phone: '+256782998877',
+            password: 'password123',
+            role: 'PRO',
+            activeMode: 'PRO',
+            division: 'Nakawa',
+            neighborhood: 'Bugolobi, Spring Rd',
+            momoProvider: 'MTN',
+            momoNumber: '+256782998877',
+            isVerified: true,
+            proId: 'pro_1'
+          }
+        ],
+        pros: [
+          {
+            id: 'pro_1',
+            userId: 'user_pro_1',
+            businessName: 'Mukasa Master Plumbers Ltd',
+            category: 'Plumbing',
+            bio: 'Licensed master plumber with 12+ years fixing booster pumps, overhead Sintex tanks, solar heaters, and pipe bursts across Kampala.',
+            experienceYears: 12,
+            baseLocation: 'Bugolobi & Luzira',
+            divisions: ['Nakawa', 'Central', 'Makindye'],
+            tradeLicenseLabel: 'KCCA & DIT Certified Plumber',
+            rating: 4.8,
+            reviewCount: 89,
+            baseRateUgx: 90000,
+            rateLabel: 'callout',
+            isAvailable: true,
+            availableBalanceUgx: 340000,
+            escrowBalanceUgx: 0,
+            workPhoto: 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=800',
+            services: [
+              { id: 'svc_1', title: 'Booster Pump & Pressure Fix', price: 90000, unit: 'callout', desc: 'Diagnostics, pressure switch recalibration & wiring.' },
+              { id: 'svc_2', title: 'Overhead Tank Installation', price: 150000, unit: 'starting', desc: 'Piping, float valve & stand mount.' },
+              { id: 'svc_3', title: 'Fixture & Pipe Leak Repair', price: 60000, unit: 'callout', desc: 'Basin mixers, toilets & PPR/PVC joints.' }
+            ],
+            reviews: [
+              { author: 'Eng. Brian K.', neighborhood: 'Muyenga', rating: 5, text: 'Fixed our booster pump in under 2 hours. Transparent pricing.' },
+              { author: 'Sarah T.', neighborhood: 'Kololo', rating: 5, text: 'Clean solar water heater installation, zero mess left behind.' }
+            ]
+          },
+          {
+            id: 'pro_2',
+            userId: 'seed_pro_2',
+            businessName: 'Kigozi Electro & Solar',
+            category: 'Electrical',
+            bio: 'ERA Class B certified technician for Yaka pre-paid submetering, solar inverter backups, and distribution board rewiring.',
+            experienceYears: 8,
+            baseLocation: 'Kololo & Nakasero',
+            divisions: ['Central', 'Nakawa', 'Kawempe'],
+            tradeLicenseLabel: 'ERA Class B Licensed',
+            rating: 5.0,
+            reviewCount: 112,
+            baseRateUgx: 100000,
+            rateLabel: 'assessment',
+            isAvailable: true,
+            availableBalanceUgx: 150000,
+            escrowBalanceUgx: 0,
+            workPhoto: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=800',
+            services: [
+              { id: 'svc_4', title: 'Yaka & Breaker Tripping Diagnostic', price: 100000, unit: 'assessment', desc: 'Insulation test & main breaker inspection.' },
+              { id: 'svc_5', title: '3kVA Hybrid Solar Inverter Setup', price: 450000, unit: 'per system', desc: 'Inverter mounting, changeover switch & earthing.' }
+            ],
+            reviews: [
+              { author: 'David O.', neighborhood: 'Kololo', rating: 5, text: 'Solved a recurring breaker trip in 40 minutes.' }
+            ]
+          },
+          {
+            id: 'pro_3',
+            userId: 'seed_pro_3',
+            businessName: 'Kampala Sparkle Cleaning',
+            category: 'Cleaning',
+            bio: 'Eco-cleaning, deep sanitization, sofa shampooing & post-tenancy handovers across Kampala residential estates.',
+            experienceYears: 6,
+            baseLocation: 'Ntinda & Naguru',
+            divisions: ['Nakawa', 'Central'],
+            tradeLicenseLabel: 'KCCA Sanitation Registered',
+            rating: 4.9,
+            reviewCount: 142,
+            baseRateUgx: 75000,
+            rateLabel: 'visit',
+            isAvailable: true,
+            availableBalanceUgx: 0,
+            escrowBalanceUgx: 0,
+            workPhoto: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800',
+            services: [
+              { id: 'svc_6', title: '2-Bedroom Deep Clean', price: 75000, unit: 'visit', desc: 'Bathrooms, kitchen degreasing, tiles & windows.' },
+              { id: 'svc_7', title: '4-Bedroom Post-Tenancy Clean', price: 250000, unit: 'full home', desc: 'Full home steam sanitization and floor scrubbing.' }
+            ],
+            reviews: [
+              { author: 'Grace M.', neighborhood: 'Naguru', rating: 5, text: 'Punctual crew and spotless kitchen work.' }
+            ]
+          },
+          {
+            id: 'pro_4',
+            userId: 'seed_pro_4',
+            businessName: 'Seven Hills Compound Care',
+            category: 'Compound',
+            bio: 'Paspalum lawn mowing, hedge trimming, weed suppression, and residential compound maintenance.',
+            experienceYears: 5,
+            baseLocation: 'Muyenga & Kansanga',
+            divisions: ['Makindye', 'Rubaga'],
+            tradeLicenseLabel: 'DIT Landscape Verified',
+            rating: 4.7,
+            reviewCount: 64,
+            baseRateUgx: 60000,
+            rateLabel: 'session',
+            isAvailable: true,
+            availableBalanceUgx: 0,
+            escrowBalanceUgx: 0,
+            workPhoto: 'https://images.unsplash.com/photo-1558904541-efa8c4a08931?w=800',
+            services: [
+              { id: 'svc_8', title: 'Lawn Mowing & Hedge Trim', price: 60000, unit: 'session', desc: 'Standard 50x100ft plot trim and disposal.' }
+            ],
+            reviews: []
+          },
+          {
+            id: 'pro_5',
+            userId: 'seed_pro_5',
+            businessName: 'Mugisha Precision Painters',
+            category: 'Painting',
+            bio: 'Interior and exterior Sadolin/Plascon finishes, damp-proofing, and wall crack skimming.',
+            experienceYears: 7,
+            baseLocation: 'Rubaga & Mengo',
+            divisions: ['Rubaga', 'Central', 'Kawempe'],
+            tradeLicenseLabel: 'ID & Trade Verified',
+            rating: 4.8,
+            reviewCount: 31,
+            baseRateUgx: 120000,
+            rateLabel: 'per room',
+            isAvailable: true,
+            availableBalanceUgx: 0,
+            escrowBalanceUgx: 0,
+            workPhoto: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=800',
+            services: [
+              { id: 'svc_9', title: 'Single Room 2-Coat Silk Finish', price: 120000, unit: 'per room', desc: 'Wall sanding, crack filler & 2 coats.' }
+            ],
+            reviews: []
+          }
+        ],
+        jobs: [
+          {
+            id: 'job_seed_1',
+            customerId: 'user_cust_1',
+            customerName: 'Catherine N.',
+            category: 'Plumbing',
+            title: 'Overhead 2000L water tank pipe leak',
+            description: 'PVC joint from rooftop tank is leaking into ceiling crawlspace. Need heavy-duty pipe replacement today.',
+            photo: null,
+            division: 'Nakawa',
+            neighborhood: 'Bugolobi, Spring Rd',
+            timing: 'TODAY',
+            budgetUgx: 180000,
+            targetProId: null,
+            status: 'OPEN',
+            createdAt: Date.now() - 3600000 * 3
+          },
+          {
+            id: 'job_seed_2',
+            customerId: 'seed_cust_2',
+            customerName: 'Patrick S.',
+            category: 'Plumbing',
+            title: 'Bathroom shower mixer valve installation',
+            description: 'Replacing old dual taps with concealed mixer valve. Tiles already cut and fixtures are on site.',
+            photo: null,
+            division: 'Central',
+            neighborhood: 'Nakasero Hill',
+            timing: 'THIS_WEEK',
+            budgetUgx: 120000,
+            targetProId: null,
+            status: 'OPEN',
+            createdAt: Date.now() - 3600000 * 5
+          }
+        ],
+        quotes: [
+          {
+            id: 'quote_seed_1',
+            jobId: 'job_seed_1',
+            proId: 'pro_1',
+            amountUgx: 175000,
+            arrivalEta: 'Today, in 2 hrs',
+            warranty: '30-day warranty',
+            note: 'I have heavy-gauge PPR and PVC pipe cutters in my van and can finish today.',
+            status: 'PENDING',
+            createdAt: Date.now() - 1800000
+          }
+        ],
+        bookings: [],
+        walletTx: [
+          {
+            id: 'tx_1',
+            proId: 'pro_1',
+            type: 'ESCROW_RELEASE',
+            amountUgx: 150000,
+            title: 'Escrow Release · Overhead Tank Install',
+            meta: '2 days ago · MTN MoMo'
+          },
+          {
+            id: 'tx_2',
+            proId: 'pro_1',
+            type: 'WITHDRAWAL',
+            amountUgx: 80000,
+            title: 'Withdrawal to MTN (+256782998877)',
+            meta: 'Yesterday · Completed'
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentScreen = 'explore';
+    let previousScreen = 'explore';
+    let currentDivision = 'Kampala';
+    let selectedCategory = 'All';
+    let searchQuery = '';
+    let sortOrder = 'rating';
+    let selectedProId = 'pro_1';
+    let selectedServiceId = 'svc_1';
+    let postJobCategory = 'Plumbing';
+    let postJobTiming = 'TODAY';
+    let postJobPhotoData = null;
+    let checkoutContext = null; // { type: 'DIRECT' | 'QUOTE', proId, title, amountUgx, quoteId, jobId }
+    let checkoutProvider = 'MTN';
+    let activeOrdersTab = 'active';
+    let activeProLeadsTab = 'new';
+    let activeProJobsTab = 'active';
+    let activeBookingId = null;
+    let pendingAuthAction = null;
+    let signupRole = 'CUSTOMER';
+    let quoteTargetJobId = null;
+    let completeTargetBookingId = null;
+    let reviewTargetBookingId = null;
+    let reviewSelectedStars = 5;
+
+    // Thumbtack Guided Matcher State
+    let matcherState = {
+      step: 1,
+      category: 'Plumbing',
+      issue: 'Pipe / Tap Leak',
+      title: '',
+      description: '',
+      photo: null,
+      division: 'Nakawa',
+      neighborhood: '',
+      timing: 'TODAY',
+      budgetUgx: 100000,
+      requestedProIds: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const seed = getSeedData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      state = getSeedData();
+      saveState();
+      showToast('Demo data reset cleanly.');
+      switchScreen('explore');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function formatUgx(n) {
+      return 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
+    }
+
+    function normalizePhone(phone) {
+      let digits = String(phone).replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '256' + digits.slice(1);
+      if (!digits.startsWith('256')) digits = '256' + digits;
+      return '+' + digits;
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUserId) return null;
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function getCurrentProProfile() {
+      const user = getCurrentUser();
+      if (!user) return null;
+      return state.pros.find(p => p.userId === user.id || p.id === user.proId) || null;
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      const icon = document.getElementById('toastIcon');
+      text.innerText = msg;
+      box.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[100] max-w-[390px] w-[92%] px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium flex items-center space-x-2 ' +
+        (type === 'error' ? 'bg-red-50 border-red-200 text-red-800' : 'bg-white border-border text-dark');
+      icon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle-2');
+      icon.className = 'w-4 h-4 flex-shrink-0 ' + (type === 'error' ? 'text-red-600' : 'text-success');
+      box.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    // AUTHENTICATION
+    function openAuthModal(tab = 'signin', returnAction = null) {
+      pendingAuthAction = returnAction;
+      switchAuthTab(tab);
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('signupError').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isSignIn = tab === 'signin';
+      document.getElementById('signInForm').classList.toggle('hidden', !isSignIn);
+      document.getElementById('signUpForm').classList.toggle('hidden', isSignIn);
+      document.getElementById('authTabSignIn').className = isSignIn ? 'py-2 rounded-md bg-white text-dark shadow-xs' : 'py-2 rounded-md text-muted';
+      document.getElementById('authTabSignUp').className = !isSignIn ? 'py-2 rounded-md bg-white text-dark shadow-xs' : 'py-2 rounded-md text-muted';
+    }
+
+    function setSignupRole(role) {
+      signupRole = role;
+      const isPro = role === 'PRO';
+      document.getElementById('signupRoleCust').className = !isPro ? 'p-2.5 rounded-lg border text-left border-brand bg-violet-50 text-brand' : 'p-2.5 rounded-lg border text-left border-border text-slate-700';
+      document.getElementById('signupRolePro').className = isPro ? 'p-2.5 rounded-lg border text-left border-brand bg-violet-50 text-brand' : 'p-2.5 rounded-lg border text-left border-border text-slate-700';
+      document.getElementById('signupProFields').classList.toggle('hidden', !isPro);
+      document.getElementById('signupBizName').required = isPro;
+      document.getElementById('signupBio').required = isPro;
+    }
+
+    function fillDemoLogin(type) {
+      if (type === 'customer') {
+        document.getElementById('loginPhone').value = '+256772123456';
+      } else {
+        document.getElementById('loginPhone').value = '+256782998877';
+      }
+      document.getElementById('loginPassword').value = 'password123';
+    }
+
+    function handleSignIn(e) {
+      e.preventDefault();
+      const phone = normalizePhone(document.getElementById('loginPhone').value);
+      const pass = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+
+      const user = state.users.find(u => normalizePhone(u.phone) === phone && u.password === pass);
+      if (!user) {
+        errEl.innerText = 'Invalid phone number or password.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      state.currentUserId = user.id;
+      saveState();
+      closeAuthModal();
+      showToast('Signed in as ' + user.name);
+      runPendingAuthOrRoute(user);
+    }
+
+    function handleSignUp(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const phone = normalizePhone(document.getElementById('signupPhone').value);
+      const division = document.getElementById('signupDivision').value;
+      const neighborhood = document.getElementById('signupNeighborhood').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const errEl = document.getElementById('signupError');
+
+      if (state.users.some(u => normalizePhone(u.phone) === phone)) {
+        errEl.innerText = 'An account with this phone number already exists.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const userId = 'user_' + Date.now();
+      const newUser = {
+        id: userId,
+        name,
+        phone,
+        password,
+        role: signupRole,
+        activeMode: signupRole,
+        division,
+        neighborhood,
+        momoProvider: 'MTN',
+        momoNumber: phone,
+        isVerified: true
+      };
+
+      if (signupRole === 'PRO') {
+        const bizName = document.getElementById('signupBizName').value.trim();
+        const category = document.getElementById('signupCategory').value;
+        const baseRate = Math.max(20000, Number(document.getElementById('signupRate').value) || 60000);
+        const bio = document.getElementById('signupBio').value.trim();
+        const proId = 'pro_' + Date.now();
+        newUser.proId = proId;
+
+        state.pros.unshift({
+          id: proId,
+          userId,
+          businessName: bizName,
+          category,
+          bio,
+          experienceYears: 3,
+          baseLocation: neighborhood + ', ' + division,
+          divisions: [division, 'Central'],
+          tradeLicenseLabel: 'ID & Trade Verified',
+          rating: 5.0,
+          reviewCount: 1,
+          baseRateUgx: baseRate,
+          rateLabel: 'callout',
+          isAvailable: true,
+          availableBalanceUgx: 0,
+          escrowBalanceUgx: 0,
+          workPhoto: 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=800',
+          services: [
+            { id: 'svc_' + Date.now(), title: category + ' Assessment & Repair', price: baseRate, unit: 'callout', desc: bio }
+          ],
+          reviews: []
+        });
+      }
+
+      state.users.push(newUser);
+      state.currentUserId = userId;
+      saveState();
+      closeAuthModal();
+      showToast(signupRole === 'PRO' ? 'Pro profile created and listed!' : 'Welcome to Fixjob, ' + name + '!');
+      runPendingAuthOrRoute(newUser);
+    }
+
+    function runPendingAuthOrRoute(user) {
+      if (pendingAuthAction) {
+        const fn = pendingAuthAction;
+        pendingAuthAction = null;
+        fn();
+        return;
+      }
+      if (user.activeMode === 'PRO') {
+        switchScreen('proLeads');
+      } else {
+        switchScreen(currentScreen);
+      }
+    }
+
+    function signOut() {
+      state.currentUserId = null;
+      saveState();
+      showToast('Signed out.');
+      switchScreen('explore');
+    }
+
+    function requireAuth(actionFn) {
+      if (getCurrentUser()) {
+        actionFn();
+      } else {
+        openAuthModal('signin', actionFn);
+      }
+    }
+
+    // NAVIGATION & HEADER
+    function switchScreen(screen) {
+      if (screen !== 'checkout' && screen !== 'profile') {
+        previousScreen = currentScreen;
+      }
+      currentScreen = screen;
+
+      const screens = ['explore', 'matcher', 'profile', 'postJob', 'orders', 'checkout', 'jobDetail', 'proLeads', 'proJobs', 'proWallet', 'account'];
+      screens.forEach(s => {
+        const el = document.getElementById('screen' + s.charAt(0).toUpperCase() + s.slice(1));
+        if (el) {
+          el.classList.toggle('hidden', s !== screen);
+          if (s === 'jobDetail' || s === 'matcher') {
+            if (s === screen) el.classList.add('flex');
+            else el.classList.remove('flex');
+          }
+        }
+      });
+
+      // Explore Header ONLY visible on Explore
+      document.getElementById('exploreHeader').classList.toggle('hidden', screen !== 'explore');
+
+      // Bottom Nav hidden on focused flows
+      const hideNavOn = ['profile', 'matcher', 'checkout', 'jobDetail'];
+      document.getElementById('bottomNav').classList.toggle('hidden', hideNavOn.includes(screen));
+
+      renderHeaderAuth();
+      renderBottomNav();
+
+      if (screen === 'explore') renderPros();
+      if (screen === 'postJob') renderPostJobCategories();
+      if (screen === 'orders') renderOrdersScreen();
+      if (screen === 'proLeads') renderProLeads();
+      if (screen === 'proJobs') renderProJobsScreen();
+      if (screen === 'proWallet') renderProWalletScreen();
+      if (screen === 'account') renderAccountScreen();
+
+      window.scrollTo(0, 0);
+      lucide.createIcons();
+    }
+
+    function renderHeaderAuth() {
+      const container = document.getElementById('headerAuthArea');
+      const user = getCurrentUser();
+      if (!user) {
+        container.innerHTML = `
+          <button onclick="openAuthModal('signin')" class="text-xs font-semibold text-dark hover:text-brand px-2 py-1.5">Sign In</button>
+          <button onclick="openAuthModal('signup')" class="text-xs font-semibold bg-brand hover:bg-brand-dark text-white px-3 py-1.5 rounded-lg transition-colors">Sign Up</button>
+        `;
+      } else {
+        const initials = user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        container.innerHTML = `
+          <button onclick="switchScreen('orders')" class="p-1.5 text-muted hover:text-dark rounded-full hover:bg-slate-100">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+          </button>
+          <button onclick="switchScreen('account')" class="w-7 h-7 rounded-full bg-brand text-white text-[11px] font-bold flex items-center justify-center">${escapeHtml(initials)}</button>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function renderBottomNav() {
+      const container = document.getElementById('navTabsContainer');
+      const user = getCurrentUser();
+      const isPro = user && user.activeMode === 'PRO';
+
+      const tabs = isPro ? [
+        { id: 'proLeads', label: 'Leads', icon: 'inbox' },
+        { id: 'proJobs', label: 'Jobs', icon: 'briefcase' },
+        { id: 'proWallet', label: 'Wallet', icon: 'wallet' },
+        { id: 'account', label: 'Account', icon: 'user' }
+      ] : [
+        { id: 'explore', label: 'Explore', icon: 'compass' },
+        { id: 'postJob', label: 'Post Job', icon: 'plus-circle' },
+        { id: 'orders', label: 'Orders', icon: 'clock' },
+        { id: 'account', label: 'Account', icon: 'user' }
+      ];
+
+      container.innerHTML = tabs.map(t => {
+        const active = currentScreen === t.id;
+        return `
+          <button onclick="handleNavTap('${t.id}')" class="flex flex-col items-center justify-center ${active ? 'text-brand font-semibold' : 'text-muted hover:text-dark'}">
+            <i data-lucide="${t.icon}" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">${t.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function handleNavTap(tabId) {
+      if (tabId === 'explore') {
+        switchScreen('explore');
+        return;
+      }
+      requireAuth(() => switchScreen(tabId));
+    }
+
+    // EXPLORE
+    function toggleDivisionMenu() {
+      document.getElementById('divisionDropdown').classList.toggle('hidden');
+    }
+
+    function setDivision(div) {
+      currentDivision = div;
+      document.getElementById('currentDivisionText').innerText = div;
+      document.getElementById('divisionDropdown').classList.add('hidden');
+      renderPros();
+    }
+
+    function renderCategoryTabs() {
+      const cats = [
+        { name: 'All', icon: 'layout-grid' },
+        { name: 'Plumbing', icon: 'wrench' },
+        { name: 'Electrical', icon: 'zap' },
+        { name: 'Cleaning', icon: 'sparkles' },
+        { name: 'Compound', icon: 'trees' },
+        { name: 'Painting', icon: 'paintbrush' }
+      ];
+      document.getElementById('categoryTabs').innerHTML = cats.map(c => {
+        const active = selectedCategory === c.name;
+        return `
+          <button onclick="setCategory('${c.name}')" class="flex flex-col items-center pb-2 border-b-2 flex-shrink-0 transition-colors ${active ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-dark'}">
+            <i data-lucide="${c.icon}" class="w-4 h-4 mb-1"></i>
+            <span class="text-[11px] font-medium">${c.name}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryTabs();
+      renderPros();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      renderPros();
+    }
+
+    function handleSort(val) {
+      sortOrder = val;
+      renderPros();
+    }
+
+    function renderPros() {
+      renderCategoryTabs();
+      let filtered = state.pros.filter(p => {
+        if (selectedCategory !== 'All' && p.category !== selectedCategory) return false;
+        if (currentDivision !== 'Kampala') {
+          const covers = (p.divisions || []).includes(currentDivision) || p.baseLocation.toLowerCase().includes(currentDivision.toLowerCase());
+          if (!covers) return false;
+        }
+        if (searchQuery) {
+          const blob = (p.businessName + ' ' + p.category + ' ' + p.bio + ' ' + p.baseLocation).toLowerCase();
+          if (!blob.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      if (sortOrder === 'rate') filtered.sort((a, b) => a.baseRateUgx - b.baseRateUgx);
+      else filtered.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById('resultsCount').innerText = `${filtered.length} verified pros in ${currentDivision}`;
+      const list = document.getElementById('prosList');
+
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="bg-white border border-border rounded-xl p-6 text-center">
+            <p class="text-xs font-bold text-dark">No pros match your filters</p>
+            <p class="text-[11px] text-muted mt-1">Try selecting "Kampala (All)" or posting a custom job request.</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(pro => {
+        const initials = pro.businessName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        return `
+          <div onclick="openProProfile('${pro.id}')" class="bg-white border border-border rounded-xl p-3.5 cursor-pointer hover:border-slate-300 transition-colors">
+            <div class="flex items-start space-x-3">
+              <div class="w-10 h-10 rounded-full bg-slate-100 border border-border flex items-center justify-center text-xs font-bold text-dark flex-shrink-0">${escapeHtml(initials)}</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center space-x-1">
+                  <h3 class="text-xs font-bold text-dark">${escapeHtml(pro.businessName)}</h3>
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-success flex-shrink-0"></i>
+                </div>
+                <p class="text-[11px] text-muted mt-0.5">★ ${pro.rating.toFixed(1)} (${pro.reviewCount}) · ${escapeHtml(pro.baseLocation)}</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 mt-2.5 leading-relaxed line-clamp-2">${escapeHtml(pro.bio)}</p>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs text-dark"><span class="text-muted font-normal">From</span> <span class="font-bold">${formatUgx(pro.baseRateUgx)}</span> <span class="text-muted text-[11px]">/ ${escapeHtml(pro.rateLabel)}</span></span>
+              <button type="button" onclick="event.stopPropagation(); openProProfile('${pro.id}')" class="bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">Book</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // THUMBTACK 3-STEP MATCHER
+    function openMatcher() {
+      matcherState = {
+        step: 1,
+        category: selectedCategory === 'All' ? 'Plumbing' : selectedCategory,
+        issue: '',
+        title: '',
+        description: '',
+        photo: null,
+        division: currentDivision === 'Kampala' ? 'Nakawa' : currentDivision,
+        neighborhood: '',
+        timing: 'TODAY',
+        budgetUgx: 120000,
+        requestedProIds: []
+      };
+      switchScreen('matcher');
+      renderMatcher();
+    }
+
+    function matcherBack() {
+      if (matcherState.step > 1) {
+        matcherState.step--;
+        renderMatcher();
+      } else {
+        switchScreen('explore');
+      }
+    }
+
+    function renderMatcher() {
+      const stepTitles = {
+        1: 'Step 1 of 3 · Project details',
+        2: 'Step 2 of 3 · Location & timing',
+        3: 'Step 3 of 3 · Matched verified pros'
+      };
+      document.getElementById('matcherStepTitle').innerText = stepTitles[matcherState.step];
+      document.getElementById('matcherProgressBar').style.width = (matcherState.step * 33.33) + '%';
+
+      const body = document.getElementById('matcherBody');
+      const issuePresets = {
+        Plumbing: ['Pipe / Tap Leak', 'Water Tank Issue', 'Booster Pump', 'Blocked Drain'],
+        Electrical: ['Yaka / Breaker Trip', 'Solar Inverter', 'Socket / Wiring', 'Security Lights'],
+        Cleaning: ['Deep Home Clean', 'Move-In / Out', 'Sofa / Carpet', 'Post-Construction'],
+        Compound: ['Lawn Mowing', 'Hedge Trimming', 'Tree Pruning', 'Compound Cleanup'],
+        Painting: ['Interior Rooms', 'Exterior Wall', 'Damp Proofing', 'Touch-Up']
+      };
+
+      if (matcherState.step === 1) {
+        const presets = issuePresets[matcherState.category] || issuePresets.Plumbing;
+        if (!matcherState.issue) matcherState.issue = presets[0];
+
+        body.innerHTML = `
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+            <label class="text-xs font-bold text-dark block">What category fits best?</label>
+            <div class="grid grid-cols-3 gap-2">
+              ${['Plumbing','Electrical','Cleaning','Compound','Painting'].map(c => `
+                <button type="button" onclick="matcherState.category='${c}'; matcherState.issue=''; renderMatcher()" class="py-2 px-2 rounded-lg border text-xs font-medium ${matcherState.category === c ? 'border-brand bg-violet-50 text-brand font-semibold' : 'border-border text-slate-700'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+            <label class="text-xs font-bold text-dark block">What specifically needs work?</label>
+            <div class="flex flex-wrap gap-2">
+              ${presets.map(iss => `
+                <button type="button" onclick="matcherState.issue='${iss}'; renderMatcher()" class="px-3 py-1.5 rounded-full border text-xs ${matcherState.issue === iss ? 'border-brand bg-violet-50 text-brand font-semibold' : 'border-border text-slate-700'}">${iss}</button>
+              `).join('')}
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Additional notes</label>
+              <textarea id="matcherDescInput" oninput="matcherState.description=this.value" rows="3" placeholder="Briefly describe what is happening..." class="w-full bg-slate-50 border border-border rounded-lg p-2.5 text-xs text-dark resize-none">${escapeHtml(matcherState.description)}</textarea>
+            </div>
+          </div>
+
+          <button type="button" onclick="matcherGoStep2()" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-xs">
+            Continue
+          </button>
+        `;
+      } else if (matcherState.step === 2) {
+        body.innerHTML = `
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+            <label class="text-xs font-bold text-dark block">Where in Kampala?</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="matcherDivSelect" onchange="matcherState.division=this.value" class="bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+                ${['Nakawa','Central','Makindye','Kawempe','Rubaga'].map(d => `<option value="${d}" ${matcherState.division === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+              <input type="text" id="matcherNeighInput" value="${escapeHtml(matcherState.neighborhood)}" oninput="matcherState.neighborhood=this.value" placeholder="Neighborhood (e.g. Ntinda)" class="bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+
+            <label class="text-xs font-bold text-dark block pt-1">When do you need it?</label>
+            <div class="grid grid-cols-3 gap-2">
+              ${[['TODAY','Today'],['THIS_WEEK','This week'],['FLEXIBLE','Flexible']].map(([val, lbl]) => `
+                <button type="button" onclick="matcherState.timing='${val}'; renderMatcher()" class="py-2 rounded-lg border text-xs font-medium ${matcherState.timing === val ? 'border-brand bg-violet-50 text-brand font-semibold' : 'border-border text-slate-700'}">${lbl}</button>
+              `).join('')}
+            </div>
+
+            <div>
+              <label class="text-xs font-bold text-dark block mb-1">Target Budget (UGX)</label>
+              <input type="number" value="${matcherState.budgetUgx}" oninput="matcherState.budgetUgx=Number(this.value)||0" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <button type="button" onclick="matcherGoStep3()" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-xs">
+            See Matching Pros
+          </button>
+        `;
+      } else {
+        const matches = state.pros.filter(p => p.category === matcherState.category);
+        body.innerHTML = `
+          <div class="bg-white border border-border rounded-xl p-3.5">
+            <span class="text-xs font-bold text-dark block">${matches.length} ${matcherState.category} pros available near ${escapeHtml(matcherState.neighborhood || matcherState.division)}</span>
+            <p class="text-[11px] text-muted mt-0.5">Request quotes directly below, or broadcast to all matching pros.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${matches.map(p => {
+              const requested = matcherState.requestedProIds.includes(p.id);
+              return `
+                <div class="bg-white border border-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center space-x-1">
+                      <span class="text-xs font-bold text-dark truncate">${escapeHtml(p.businessName)}</span>
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-success flex-shrink-0"></i>
+                    </div>
+                    <span class="text-[11px] text-muted block">★ ${p.rating.toFixed(1)} (${p.reviewCount}) · Est. from ${formatUgx(p.baseRateUgx)}</span>
+                  </div>
+                  <button type="button" onclick="matcherRequestSinglePro('${p.id}')" ${requested ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0 ${requested ? 'bg-emerald-50 text-success border border-emerald-200' : 'bg-brand text-white'}">
+                    ${requested ? 'Requested' : 'Request Quote'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <button type="button" onclick="matcherPublishBroadcast()" class="w-full border border-brand text-brand hover:bg-violet-50 font-bold py-3 rounded-xl text-xs">
+            Send Request to All Matching Pros
+          </button>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function matcherGoStep2() {
+      matcherState.step = 2;
+      renderMatcher();
+    }
+
+    function matcherGoStep3() {
+      if (!matcherState.neighborhood.trim()) matcherState.neighborhood = matcherState.division;
+      matcherState.step = 3;
+      renderMatcher();
+    }
+
+    function createMatchedJob(targetProId = null) {
+      const user = getCurrentUser();
+      const job = {
+        id: 'job_' + Date.now(),
+        customerId: user.id,
+        customerName: user.name,
+        category: matcherState.category,
+        title: matcherState.issue + ' in ' + matcherState.neighborhood,
+        description: matcherState.description || (matcherState.issue + ' request submitted via Fixjob matcher.'),
+        photo: matcherState.photo,
+        division: matcherState.division,
+        neighborhood: matcherState.neighborhood,
+        timing: matcherState.timing,
+        budgetUgx: matcherState.budgetUgx,
+        targetProId,
+        status: 'OPEN',
+        createdAt: Date.now()
+      };
+      state.jobs.unshift(job);
+      saveState();
+      return job;
+    }
+
+    function matcherRequestSinglePro(proId) {
+      requireAuth(() => {
+        if (!matcherState.requestedProIds.includes(proId)) {
+          createMatchedJob(proId);
+          matcherState.requestedProIds.push(proId);
+          showToast('Quote request sent to pro.');
+          renderMatcher();
+        }
+      });
+    }
+
+    function matcherPublishBroadcast() {
+      requireAuth(() => {
+        createMatchedJob(null);
+        showToast('Job request posted to all matching Kampala pros.');
+        activeOrdersTab = 'quotes';
+        switchScreen('orders');
+      });
+    }
+
+    // PRO PROFILE
+    function openProProfile(proId) {
+      selectedProId = proId;
+      const pro = state.pros.find(p => p.id === proId) || state.pros[0];
+      selectedServiceId = pro.services[0].id;
+
+      const content = document.getElementById('profileContent');
+      content.innerHTML = `
+        <div class="w-full aspect-[16/9] rounded-xl overflow-hidden bg-slate-200 relative">
+          <img src="${pro.workPhoto}" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          <div class="absolute bottom-2.5 right-2.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full">1 / 1</div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center space-x-1.5">
+            <h1 class="text-sm font-bold text-dark">${escapeHtml(pro.businessName)}</h1>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-success flex-shrink-0"></i>
+          </div>
+          <p class="text-xs text-muted">${pro.experienceYears} yrs experience · ${escapeHtml(pro.baseLocation)}</p>
+          <p class="text-xs text-dark font-medium">★ ${pro.rating.toFixed(1)} (${pro.reviewCount} reviews) · ${escapeHtml(pro.tradeLicenseLabel)}</p>
+          <div class="pt-2 border-t border-slate-100 flex items-center space-x-1.5 text-[11px] text-muted">
+            <i data-lucide="shield-check" class="w-4 h-4 text-success flex-shrink-0"></i>
+            <span>Protected by Fixjob MoMo Escrow</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed pt-1">${escapeHtml(pro.bio)}</p>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <h2 class="text-xs font-bold text-dark mb-2">Standard Rates</h2>
+          <div class="divide-y divide-slate-100" id="profileServicesList">
+            ${pro.services.map(svc => {
+              const sel = svc.id === selectedServiceId;
+              return `
+                <div onclick="selectProfileService('${svc.id}')" class="py-2.5 cursor-pointer flex items-start justify-between gap-3 px-2 rounded-lg ${sel ? 'bg-violet-50/70' : ''}">
+                  <div>
+                    <h3 class="text-xs font-bold text-dark">${escapeHtml(svc.title)}</h3>
+                    <p class="text-[11px] text-muted mt-0.5">${escapeHtml(svc.desc)}</p>
+                  </div>
+                  <div class="text-right flex-shrink-0">
+                    <span class="text-xs font-bold text-dark block">${formatUgx(svc.price)}</span>
+                    <span class="text-[10px] text-muted">${escapeHtml(svc.unit)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <h2 class="text-xs font-bold text-dark mb-2">Recent Reviews (${pro.reviews.length})</h2>
+          ${pro.reviews.length ? pro.reviews.map(r => `
+            <div class="py-2 border-t border-slate-100 first:border-t-0">
+              <div class="flex justify-between text-xs">
+                <span class="font-bold text-dark">${escapeHtml(r.author)} · <span class="font-normal text-muted">${escapeHtml(r.neighborhood)}</span></span>
+                <span class="font-semibold text-dark">★ ${r.rating}.0</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(r.text)}</p>
+            </div>
+          `).join('') : '<p class="text-xs text-muted">No reviews yet.</p>'}
+        </div>
+      `;
+
+      updateProfileBookBtn();
+      switchScreen('profile');
+    }
+
+    function selectProfileService(svcId) {
+      selectedServiceId = svcId;
+      openProProfile(selectedProId);
+    }
+
+    function updateProfileBookBtn() {
+      const pro = state.pros.find(p => p.id === selectedProId);
+      const svc = pro.services.find(s => s.id === selectedServiceId) || pro.services[0];
+      document.getElementById('bookVisitBtnText').innerText = `Book Visit · ${formatUgx(svc.price)}`;
+    }
+
+    function shareProLink() {
+      showToast('Profile link copied for sharing.');
+    }
+
+    function requestQuoteFromProfile() {
+      const pro = state.pros.find(p => p.id === selectedProId);
+      postJobCategory = pro.category;
+      requireAuth(() => switchScreen('postJob'));
+    }
+
+    function openBookingFromProfile() {
+      requireAuth(() => {
+        const pro = state.pros.find(p => p.id === selectedProId);
+        const svc = pro.services.find(s => s.id === selectedServiceId) || pro.services[0];
+        openCheckout({
+          type: 'DIRECT',
+          proId: pro.id,
+          title: svc.title,
+          amountUgx: svc.price
+        });
+      });
+    }
+
+    // POST A JOB
+    function renderPostJobCategories() {
+      const cats = [
+        { label: 'Plumbing', icon: 'wrench' },
+        { label: 'Electrical', icon: 'zap' },
+        { label: 'Cleaning', icon: 'sparkles' },
+        { label: 'Compound', icon: 'trees' },
+        { label: 'Painting', icon: 'paintbrush' },
+        { label: 'Movers', icon: 'truck' }
+      ];
+      document.getElementById('postJobCategoryGrid').innerHTML = cats.map(c => {
+        const active = postJobCategory === c.label;
+        return `
+          <button type="button" onclick="selectPostCat('${c.label}')" class="flex flex-col items-center justify-center p-2.5 rounded-lg border text-center ${active ? 'border-brand bg-violet-50 text-brand font-semibold' : 'border-border text-slate-700 bg-white'}">
+            <i data-lucide="${c.icon}" class="w-4 h-4 mb-1"></i>
+            <span class="text-[11px]">${c.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectPostCat(cat) {
+      postJobCategory = cat;
+      renderPostJobCategories();
+    }
+
+    function selectTiming(val) {
+      postJobTiming = val;
+      ['TODAY', 'THIS_WEEK', 'FLEXIBLE'].forEach(t => {
+        const el = document.getElementById('timing_' + t);
+        if (el) {
+          el.className = t === val
+            ? 'timing-btn py-2 px-1 rounded-lg border text-xs font-semibold border-brand bg-violet-50 text-brand'
+            : 'timing-btn py-2 px-1 rounded-lg border text-xs font-medium border-border text-slate-600 bg-white';
+        }
+      });
+    }
+
+    function handlePostJobPhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        postJobPhotoData = e.target.result;
+        document.getElementById('postJobPhotoImg').src = postJobPhotoData;
+        document.getElementById('postJobPhotoPreview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPostJobPhoto() {
+      postJobPhotoData = null;
+      document.getElementById('postJobPhotoPreview').classList.add('hidden');
+    }
+
+    function handlePostJobSubmit(e) {
+      e.preventDefault();
+      requireAuth(() => {
+        const user = getCurrentUser();
+        const title = document.getElementById('jobTitle').value.trim();
+        const desc = document.getElementById('jobDesc').value.trim();
+        const division = document.getElementById('jobDivision').value;
+        const neighborhood = document.getElementById('jobNeighborhood').value.trim();
+        const budget = Number(document.getElementById('jobBudget').value) || 0;
+
+        state.jobs.unshift({
+          id: 'job_' + Date.now(),
+          customerId: user.id,
+          customerName: user.name,
+          category: postJobCategory,
+          title,
+          description: desc,
+          photo: postJobPhotoData,
+          division,
+          neighborhood,
+          timing: postJobTiming,
+          budgetUgx: budget,
+          targetProId: null,
+          status: 'OPEN',
+          createdAt: Date.now()
+        });
+        saveState();
+
+        document.getElementById('jobTitle').value = '';
+        document.getElementById('jobDesc').value = '';
+        document.getElementById('jobNeighborhood').value = '';
+        document.getElementById('jobBudget').value = '';
+        clearPostJobPhoto();
+
+        showToast('Job request posted to Kampala pros.');
+        activeOrdersTab = 'quotes';
+        switchScreen('orders');
+      });
+    }
+
+    // CUSTOMER ORDERS & QUOTES
+    function setOrdersTab(tab) {
+      activeOrdersTab = tab;
+      ['active', 'quotes', 'history'].forEach(t => {
+        const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Orders');
+        if (el) el.className = t === tab ? 'orders-tab pb-2.5 border-b-2 border-brand text-brand' : 'orders-tab pb-2.5 border-b-2 border-transparent text-muted hover:text-dark';
+      });
+      renderOrdersScreen();
+    }
+
+    function renderOrdersScreen() {
+      const user = getCurrentUser();
+      const container = document.getElementById('ordersTabContent');
+      if (!user) return;
+
+      if (activeOrdersTab === 'active') {
+        const activeBookings = state.bookings.filter(b => b.customerId === user.id && b.status !== 'COMPLETED');
+        if (!activeBookings.length) {
+          container.innerHTML = `<div class="bg-white border border-border rounded-xl p-6 text-center"><p class="text-xs font-bold text-dark">No active bookings</p><p class="text-[11px] text-muted mt-1">Book a pro or accept a quote to see ongoing jobs here.</p></div>`;
+          return;
+        }
+        container.innerHTML = activeBookings.map(b => {
+          const pro = state.pros.find(p => p.id === b.proId);
+          const statusLabel = { BOOKED: 'Booked', EN_ROUTE: 'Pro en route', IN_PROGRESS: 'Working', PENDING_CONFIRMATION: 'Confirm completion' }[b.status] || b.status;
+          return `
+            <div class="bg-white border border-border rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold text-dark">${escapeHtml(b.title)}</h3>
+                  <span class="text-[11px] text-muted block mt-0.5">${escapeHtml(pro ? pro.businessName : 'Pro')} · ${escapeHtml(b.scheduledTime)}</span>
+                </div>
+                <span class="text-[11px] font-semibold text-success flex items-center space-x-1 flex-shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-success"></span><span>${statusLabel}</span></span>
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-xs text-muted">Escrow: <strong class="text-dark">${formatUgx(b.totalAmountUgx)}</strong></span>
+                <button onclick="openJobDetail('${b.id}')" class="border border-border hover:bg-slate-50 text-dark text-xs font-semibold px-3 py-1.5 rounded-lg">Track & Chat</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (activeOrdersTab === 'quotes') {
+        const myOpenJobs = state.jobs.filter(j => j.customerId === user.id && j.status === 'OPEN');
+        if (!myOpenJobs.length) {
+          container.innerHTML = `<div class="bg-white border border-border rounded-xl p-6 text-center"><p class="text-xs font-bold text-dark">No open job requests</p><p class="text-[11px] text-muted mt-1">Post a job to receive quotes from verified pros.</p></div>`;
+          return;
+        }
+        container.innerHTML = myOpenJobs.map(job => {
+          const jobQuotes = state.quotes.filter(q => q.jobId === job.id && q.status === 'PENDING');
+          return `
+            <div class="bg-white border border-border rounded-xl p-3.5 space-y-2.5">
+              <div>
+                <h3 class="text-xs font-bold text-dark">${escapeHtml(job.title)}</h3>
+                <span class="text-[11px] text-muted">${escapeHtml(job.neighborhood)} · ${jobQuotes.length} quote(s) received</span>
+              </div>
+              ${jobQuotes.length ? `
+                <div class="divide-y divide-slate-100 border-t border-slate-100">
+                  ${jobQuotes.map(q => {
+                    const pro = state.pros.find(p => p.id === q.proId);
+                    return `
+                      <div class="pt-2.5 pb-1 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <div>
+                            <span class="text-xs font-bold text-dark">${escapeHtml(pro ? pro.businessName : 'Pro')}</span>
+                            <span class="text-[11px] text-muted block">${escapeHtml(q.arrivalEta)} · ${escapeHtml(q.warranty)}</span>
+                          </div>
+                          <span class="text-xs font-bold text-dark">${formatUgx(q.amountUgx)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">${escapeHtml(q.note)}</p>
+                        <div class="flex justify-end pt-1">
+                          <button onclick="acceptQuote('${q.id}')" class="bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Accept & Pay</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `<p class="text-[11px] text-muted pt-2 border-t border-slate-100">Waiting for Kampala pros to send quotes. Switch to Pro Mode to respond as a pro!</p>`}
+            </div>
+          `;
+        }).join('');
+      } else {
+        const past = state.bookings.filter(b => b.customerId === user.id && b.status === 'COMPLETED');
+        if (!past.length) {
+          container.innerHTML = `<div class="bg-white border border-border rounded-xl p-6 text-center"><p class="text-xs font-bold text-dark">No past orders yet</p></div>`;
+          return;
+        }
+        container.innerHTML = past.map(b => {
+          const pro = state.pros.find(p => p.id === b.proId);
+          return `
+            <div onclick="openJobDetail('${b.id}')" class="bg-white border border-border rounded-xl p-3.5 cursor-pointer flex items-center justify-between">
+              <div>
+                <h3 class="text-xs font-bold text-dark">${escapeHtml(b.title)}</h3>
+                <span class="text-[11px] text-muted">${escapeHtml(pro ? pro.businessName : '')} · Completed</span>
+              </div>
+              <span class="text-xs font-bold text-dark">${formatUgx(b.totalAmountUgx)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function acceptQuote(quoteId) {
+      const q = state.quotes.find(x => x.id === quoteId);
+      const job = state.jobs.find(j => j.id === q.jobId);
+      openCheckout({
+        type: 'QUOTE',
+        proId: q.proId,
+        title: job.title,
+        amountUgx: q.amountUgx,
+        quoteId: q.id,
+        jobId: job.id,
+        defaultAddress: job.neighborhood + ', ' + job.division
+      });
+    }
+
+    // CHECKOUT & MOMO
+    function openCheckout(ctx) {
+      checkoutContext = ctx;
+      const pro = state.pros.find(p => p.id === ctx.proId);
+      const user = getCurrentUser();
+      const escrow = Math.round(ctx.amountUgx * 0.05);
+      const total = ctx.amountUgx + escrow;
+
+      document.getElementById('checkoutTitle').innerText = ctx.title;
+      document.getElementById('checkoutProName').innerText = pro ? pro.businessName : 'Verified Pro';
+      document.getElementById('checkoutDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('checkoutAddress').value = ctx.defaultAddress || (user.neighborhood + ', ' + user.division);
+      document.getElementById('checkoutPhone').value = user.phone.replace('+256', '');
+      document.getElementById('breakdownService').innerText = formatUgx(ctx.amountUgx);
+      document.getElementById('breakdownEscrow').innerText = formatUgx(escrow);
+      document.getElementById('breakdownTotal').innerText = formatUgx(total);
+      document.getElementById('payBtnLabel').innerText = `Pay ${formatUgx(total)} via MoMo`;
+      selectMomoProvider(user.momoProvider || 'MTN');
+      switchScreen('checkout');
+    }
+
+    function selectMomoProvider(provider) {
+      checkoutProvider = provider;
+      document.getElementById('provider_MTN').className = provider === 'MTN'
+        ? 'p-2.5 rounded-lg border text-xs font-semibold border-brand bg-violet-50 text-brand'
+        : 'p-2.5 rounded-lg border text-xs font-medium border-border bg-white text-slate-700';
+      document.getElementById('provider_AIRTEL').className = provider === 'AIRTEL'
+        ? 'p-2.5 rounded-lg border text-xs font-semibold border-brand bg-violet-50 text-brand'
+        : 'p-2.5 rounded-lg border text-xs font-medium border-border bg-white text-slate-700';
+    }
+
+    function handleTriggerMomoPin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('checkoutPhone').value.trim();
+      document.getElementById('momoPinDesc').innerText = `Enter ${checkoutProvider} PIN for +256${phone} to authorize escrow.`;
+      document.getElementById('momoPinModal').classList.remove('hidden');
+    }
+
+    function closeMomoPinModal() {
+      document.getElementById('momoPinModal').classList.add('hidden');
+    }
+
+    function confirmMomoPayment() {
+      const user = getCurrentUser();
+      const pro = state.pros.find(p => p.id === checkoutContext.proId);
+      const serviceAmount = checkoutContext.amountUgx;
+      const escrowFee = Math.round(serviceAmount * 0.05);
+      const total = serviceAmount + escrowFee;
+
+      const bookingId = 'bk_' + Date.now();
+      const booking = {
+        id: bookingId,
+        customerId: user.id,
+        customerName: user.name,
+        customerPhone: user.phone,
+        proId: pro.id,
+        title: checkoutContext.title,
+        scheduledDate: document.getElementById('checkoutDate').value,
+        scheduledTime: document.getElementById('checkoutTime').value,
+        address: document.getElementById('checkoutAddress').value.trim(),
+        landmarkNote: document.getElementById('checkoutLandmark').value.trim(),
+        serviceAmountUgx: serviceAmount,
+        escrowFeeUgx: escrowFee,
+        totalAmountUgx: total,
+        momoProvider: checkoutProvider,
+        momoPhone: '+256' + document.getElementById('checkoutPhone').value.trim(),
+        status: 'BOOKED',
+        escrowStatus: 'HELD',
+        reviewed: false,
+        messages: [
+          {
+            id: 'msg_sys_1',
+            senderId: 'SYSTEM',
+            text: `Booking confirmed. ${formatUgx(total)} held in Fixjob Escrow.`,
+            time: 'Just now'
+          },
+          {
+            id: 'msg_pro_1',
+            senderId: pro.userId,
+            text: `Hello ${user.name.split(' ')[0]}, I received your booking for ${document.getElementById('checkoutAddress').value.trim()}. Preparing my tools now.`,
+            time: 'Just now'
+          }
+        ]
+      };
+
+      state.bookings.unshift(booking);
+      pro.escrowBalanceUgx = (pro.escrowBalanceUgx || 0) + serviceAmount;
+
+      if (checkoutContext.type === 'QUOTE') {
+        const job = state.jobs.find(j => j.id === checkoutContext.jobId);
+        if (job) job.status = 'BOOKED';
+        state.quotes.forEach(q => {
+          if (q.jobId === checkoutContext.jobId) {
+            q.status = q.id === checkoutContext.quoteId ? 'ACCEPTED' : 'DECLINED';
+          }
+        });
+      }
+
+      saveState();
+      closeMomoPinModal();
+      showToast('Escrow funded. Booking confirmed!');
+      openJobDetail(bookingId);
+    }
+
+    // ACTIVE JOB & CHAT
+    function openJobDetail(bookingId) {
+      activeBookingId = bookingId;
+      switchScreen('jobDetail');
+      renderJobDetail();
+    }
+
+    function exitJobDetail() {
+      const user = getCurrentUser();
+      if (user && user.activeMode === 'PRO') switchScreen('proJobs');
+      else switchScreen('orders');
+    }
+
+    function renderJobDetail() {
+      const b = state.bookings.find(x => x.id === activeBookingId);
+      if (!b) return;
+      const user = getCurrentUser();
+      const pro = state.pros.find(p => p.id === b.proId);
+      const isProViewing = user && user.activeMode === 'PRO';
+
+      document.getElementById('jobDetailCounterparty').innerText = isProViewing ? b.customerName : (pro ? pro.businessName : 'Pro');
+      document.getElementById('jobDetailTitle').innerText = b.title;
+
+      const stageMap = { BOOKED: 1, EN_ROUTE: 2, IN_PROGRESS: 3, PENDING_CONFIRMATION: 4, COMPLETED: 4 };
+      const stepNum = stageMap[b.status] || 1;
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('step_' + i);
+        if (i < stepNum || (i === 4 && b.status === 'COMPLETED')) {
+          el.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border bg-success text-white border-success';
+          el.innerText = '✓';
+        } else if (i === stepNum) {
+          el.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border bg-brand text-white border-brand';
+          el.innerText = i;
+        } else {
+          el.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border bg-white text-muted border-border';
+          el.innerText = i;
+        }
+      }
+
+      const strip = document.getElementById('jobDetailActionStrip');
+      if (!isProViewing && b.status === 'PENDING_CONFIRMATION') {
+        strip.classList.remove('hidden');
+        strip.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-dark block">Pro marked job complete</span>
+              <span class="text-[11px] text-muted">${formatUgx(b.serviceAmountUgx)} ready to release</span>
+            </div>
+            <button onclick="releaseEscrowFunds()" class="bg-brand hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-2 rounded-lg flex-shrink-0">Release Funds</button>
+          </div>
+        `;
+      } else if (!isProViewing && b.status === 'COMPLETED' && !b.reviewed) {
+        strip.classList.remove('hidden');
+        strip.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-success">Completed · Escrow Released</span>
+            <button onclick="openReviewModal('${b.id}')" class="border border-brand text-brand text-xs font-semibold px-3 py-1.5 rounded-lg">Leave Review</button>
+          </div>
+        `;
+      } else if (isProViewing && b.status !== 'COMPLETED' && b.status !== 'PENDING_CONFIRMATION') {
+        const nextLabel = b.status === 'BOOKED' ? 'Mark En Route' : b.status === 'EN_ROUTE' ? 'Start Work' : 'Mark Done & Proof';
+        strip.classList.remove('hidden');
+        strip.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-muted">Escrow held: <strong class="text-dark">${formatUgx(b.serviceAmountUgx)}</strong></span>
+            <button onclick="advanceProJobStatus('${b.id}')" class="bg-brand text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">${nextLabel}</button>
+          </div>
+        `;
+      } else {
+        strip.classList.add('hidden');
+      }
+
+      const chat = document.getElementById('chatMessages');
+      chat.innerHTML = b.messages.map(m => {
+        if (m.senderId === 'SYSTEM') {
+          return `<div class="text-center"><span class="inline-block bg-slate-200/70 text-slate-600 text-[10px] px-2.5 py-1 rounded-full">${escapeHtml(m.text)}</span></div>`;
+        }
+        const isMe = user && m.senderId === user.id;
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${isMe ? 'bg-brand text-white rounded-tr-xs' : 'bg-white border border-border text-dark rounded-tl-xs'}">
+              ${escapeHtml(m.text)}
+            </div>
+            <span class="text-[10px] text-muted mt-0.5 px-1">${escapeHtml(m.time)}</span>
+          </div>
+        `;
+      }).join('');
+      chat.scrollTop = chat.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const b = state.bookings.find(x => x.id === activeBookingId);
+      const user = getCurrentUser();
+      b.messages.push({
+        id: 'msg_' + Date.now(),
+        senderId: user.id,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+      input.value = '';
+      renderJobDetail();
+    }
+
+    function openCallModal() {
+      const b = state.bookings.find(x => x.id === activeBookingId);
+      const user = getCurrentUser();
+      const pro = state.pros.find(p => p.id === b.proId);
+      const proUser = pro ? state.users.find(u => u.id === pro.userId) : null;
+      const num = (user && user.activeMode === 'PRO') ? b.customerPhone : (proUser ? proUser.phone : '+256782998877');
+      document.getElementById('callPhoneDisplay').innerText = num;
+      document.getElementById('callPhoneLink').href = 'tel:' + num;
+      document.getElementById('callProModal').classList.remove('hidden');
+    }
+
+    function releaseEscrowFunds() {
+      const b = state.bookings.find(x => x.id === activeBookingId);
+      const pro = state.pros.find(p => p.id === b.proId);
+      b.status = 'COMPLETED';
+      b.escrowStatus = 'RELEASED';
+      b.messages.push({
+        id: 'msg_rel_' + Date.now(),
+        senderId: 'SYSTEM',
+        text: `Client released ${formatUgx(b.serviceAmountUgx)} from escrow to ${pro.businessName}.`,
+        time: 'Just now'
+      });
+
+      pro.escrowBalanceUgx = Math.max(0, (pro.escrowBalanceUgx || 0) - b.serviceAmountUgx);
+      pro.availableBalanceUgx = (pro.availableBalanceUgx || 0) + b.serviceAmountUgx;
+      state.walletTx.unshift({
+        id: 'tx_' + Date.now(),
+        proId: pro.id,
+        type: 'ESCROW_RELEASE',
+        amountUgx: b.serviceAmountUgx,
+        title: `Escrow Release · ${b.title}`,
+        meta: 'Just now · Fixjob Escrow'
+      });
+
+      saveState();
+      showToast('Escrow released! Please rate your pro.');
+      renderJobDetail();
+    }
+
+    function openReviewModal(bookingId) {
+      reviewTargetBookingId = bookingId;
+      reviewSelectedStars = 5;
+      renderReviewStars();
+      document.getElementById('reviewModal').classList.remove('hidden');
+    }
+
+    function renderReviewStars() {
+      document.getElementById('reviewStarPicker').innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button type="button" onclick="reviewSelectedStars=${n}; renderReviewStars()" class="text-lg font-bold px-2 py-1 rounded border ${n <= reviewSelectedStars ? 'border-amber-400 bg-amber-50 text-amber-600' : 'border-border text-muted'}">★</button>
+      `).join('');
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const b = state.bookings.find(x => x.id === reviewTargetBookingId);
+      const pro = state.pros.find(p => p.id === b.proId);
+      const user = getCurrentUser();
+      const comment = document.getElementById('reviewCommentInput').value.trim();
+
+      pro.reviews.unshift({
+        author: user.name,
+        neighborhood: user.neighborhood || user.division,
+        rating: reviewSelectedStars,
+        text: comment
+      });
+      pro.reviewCount += 1;
+      pro.rating = Number((((pro.rating * (pro.reviewCount - 1)) + reviewSelectedStars) / pro.reviewCount).toFixed(1));
+      b.reviewed = true;
+
+      saveState();
+      document.getElementById('reviewCommentInput').value = '';
+      document.getElementById('reviewModal').classList.add('hidden');
+      showToast('Review published!');
+      renderJobDetail();
+    }
+
+    // PRO MODE: LEADS, QUOTES, JOBS, WALLET
+    function toggleProAvailability() {
+      const pro = getCurrentProProfile();
+      if (!pro) return;
+      pro.isAvailable = !pro.isAvailable;
+      saveState();
+      renderProLeads();
+      showToast(pro.isAvailable ? 'You are now Available for leads.' : 'Marked Unavailable.');
+    }
+
+    function setProLeadsTab(tab) {
+      activeProLeadsTab = tab;
+      document.getElementById('tabProLeadsNew').className = tab === 'new' ? 'pro-leads-tab pb-2.5 border-b-2 border-brand text-brand' : 'pro-leads-tab pb-2.5 border-b-2 border-transparent text-muted';
+      document.getElementById('tabProLeadsSent').className = tab === 'sent' ? 'pro-leads-tab pb-2.5 border-b-2 border-brand text-brand' : 'pro-leads-tab pb-2.5 border-b-2 border-transparent text-muted';
+      renderProLeads();
+    }
+
+    function renderProLeads() {
+      const pro = getCurrentProProfile();
+      if (!pro) return;
+      document.getElementById('proLeadsSubtitle').innerText = `${pro.category} · ${pro.baseLocation}`;
+      document.getElementById('proAvailDot').className = 'w-2 h-2 rounded-full ' + (pro.isAvailable ? 'bg-success' : 'bg-slate-400');
+      document.getElementById('proAvailText').innerText = pro.isAvailable ? 'Available' : 'Paused';
+
+      const list = document.getElementById('proLeadsList');
+      if (activeProLeadsTab === 'new') {
+        const myQuotedJobIds = state.quotes.filter(q => q.proId === pro.id).map(q => q.jobId);
+        const leads = state.jobs.filter(j =>
+          j.status === 'OPEN' &&
+          j.category === pro.category &&
+          (!j.targetProId || j.targetProId === pro.id) &&
+          !myQuotedJobIds.includes(j.id)
+        );
+        if (!leads.length) {
+          list.innerHTML = `<div class="bg-white border border-border rounded-xl p-6 text-center"><p class="text-xs font-bold text-dark">No new ${escapeHtml(pro.category)} leads right now</p><p class="text-[11px] text-muted mt-1">Post a job in Customer Mode to see it appear here live.</p></div>`;
+          return;
+        }
+        list.innerHTML = leads.map(j => {
+          const quoteCount = state.quotes.filter(q => q.jobId === j.id).length;
+          return `
+            <div class="bg-white border border-border rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-xs font-bold text-dark">${escapeHtml(j.title)}</h3>
+                <span class="text-[11px] text-muted flex-shrink-0">${j.timing === 'TODAY' ? 'Today' : j.timing === 'THIS_WEEK' ? 'This week' : 'Flexible'}</span>
+              </div>
+              <p class="text-[11px] text-muted">${escapeHtml(j.neighborhood)}, ${escapeHtml(j.division)}${j.budgetUgx ? ' · Est. ' + formatUgx(j.budgetUgx) : ''}</p>
+              <div class="flex items-start gap-2.5">
+                <p class="text-xs text-slate-700 leading-relaxed flex-1">${escapeHtml(j.description)}</p>
+                ${j.photo ? `<img src="${j.photo}" class="w-14 h-14 rounded-lg object-cover border border-border flex-shrink-0" />` : ''}
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-[11px] text-muted">${escapeHtml(j.customerName)} · ${quoteCount} quote(s)</span>
+                <button onclick="openSendQuoteModal('${j.id}')" class="bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">Send Quote</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const sent = state.quotes.filter(q => q.proId === pro.id);
+        if (!sent.length) {
+          list.innerHTML = `<div class="bg-white border border-border rounded-xl p-6 text-center"><p class="text-xs font-bold text-dark">No sent quotes yet</p></div>`;
+          return;
+        }
+        list.innerHTML = sent.map(q => {
+          const job = state.jobs.find(j => j.id === q.jobId);
+          return `
+            <div class="bg-white border border-border rounded-xl p-3.5 space-y-1.5">
+              <div class="flex justify-between items-start gap-2">
+                <h3 class="text-xs font-bold text-dark">${escapeHtml(job ? job.title : 'Job')}</h3>
+                <span class="text-xs font-bold text-dark">${formatUgx(q.amountUgx)}</span>
+              </div>
+              <p class="text-[11px] text-muted">${escapeHtml(q.arrivalEta)} · ${escapeHtml(q.warranty)} · Status: ${q.status}</p>
+              <p class="text-xs text-slate-600">${escapeHtml(q.note)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function openSendQuoteModal(jobId) {
+      quoteTargetJobId = jobId;
+      const job = state.jobs.find(j => j.id === jobId);
+      document.getElementById('quoteModalJobTitle').innerText = job.title;
+      document.getElementById('quoteModalJobMeta').innerText = `${job.neighborhood} · Client budget: ${job.budgetUgx ? formatUgx(job.budgetUgx) : 'Open'}`;
+      document.getElementById('quoteAmountInput').value = job.budgetUgx || 100000;
+      document.getElementById('quoteNoteInput').value = '';
+      document.getElementById('sendQuoteModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSendQuoteModal() {
+      document.getElementById('sendQuoteModal').classList.add('hidden');
+    }
+
+    function submitProQuote(e) {
+      e.preventDefault();
+      const pro = getCurrentProProfile();
+      const amount = Number(document.getElementById('quoteAmountInput').value);
+      const eta = document.getElementById('quoteEtaInput').value;
+      const warranty = document.getElementById('quoteWarrantyInput').value;
+      const note = document.getElementById('quoteNoteInput').value.trim();
+
+      state.quotes.unshift({
+        id: 'quote_' + Date.now(),
+        jobId: quoteTargetJobId,
+        proId: pro.id,
+        amountUgx: amount,
+        arrivalEta: eta,
+        warranty,
+        note,
+        status: 'PENDING',
+        createdAt: Date.now()
+      });
+      saveState();
+      closeSendQuoteModal();
+      showToast('Quote sent to client!');
+      renderProLeads();
+    }
+
+    function setProJobsTab(tab) {
+      activeProJobsTab = tab;
+      document.getElementById('tabProJobsActive').className = tab === 'active' ? 'pro-jobs-tab pb-2.5 border-b-2 border-brand text-brand' : 'pro-jobs-tab pb-2.5 border-b-2 border-transparent text-muted';
+      document.getElementById('tabProJobsCompleted').className = tab === 'completed' ? 'pro-jobs-tab pb-2.5 border-b-2 border-brand text-brand' : 'pro-jobs-tab pb-2.5 border-b-2 border-transparent text-muted';
+      renderProJobsScreen();
+    }
+
+    function renderProJobsScreen() {
+      const pro = getCurrentProProfile();
+      if (!pro) return;
+      document.getElementById('proJobsWalletLink').innerText = 'Wallet: ' + formatUgx(pro.availableBalanceUgx);
+      const list = document.getElementById('proJobsList');
+
+      const jobs = state.bookings.filter(b =>
+        b.proId === pro.id && (activeProJobsTab === 'active' ? b.status !== 'COMPLETED' : b.status === 'COMPLETED')
+      );
+
+      if (!jobs.length) {
+        list.innerHTML = `<div class="bg-white border border-border rounded-xl p-6 text-center"><p class="text-xs font-bold text-dark">No ${activeProJobsTab} jobs</p><p class="text-[11px] text-muted mt-1">Booked jobs funded via MoMo Escrow appear here.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = jobs.map(b => {
+        let actionBtn = '';
+        if (b.status === 'BOOKED') actionBtn = `<button onclick="advanceProJobStatus('${b.id}')" class="border border-brand text-brand text-xs font-semibold px-3 py-1.5 rounded-lg">Mark En Route</button>`;
+        else if (b.status === 'EN_ROUTE') actionBtn = `<button onclick="advanceProJobStatus('${b.id}')" class="bg-brand text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Start Work</button>`;
+        else if (b.status === 'IN_PROGRESS') actionBtn = `<button onclick="advanceProJobStatus('${b.id}')" class="bg-brand text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Mark Done & Proof</button>`;
+        else if (b.status === 'PENDING_CONFIRMATION') actionBtn = `<span class="text-[11px] font-medium text-muted">Awaiting client sign-off</span>`;
+        else actionBtn = `<span class="text-[11px] font-semibold text-success">Paid out</span>`;
+
+        return `
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-2.5">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-dark">${escapeHtml(b.title)}</h3>
+                <p class="text-[11px] text-muted mt-0.5">${escapeHtml(b.customerName)} · ${escapeHtml(b.address)}</p>
+                ${b.landmarkNote ? `<p class="text-[11px] text-muted">Note: ${escapeHtml(b.landmarkNote)}</p>` : ''}
+              </div>
+              <span class="text-xs font-bold text-dark flex-shrink-0">${formatUgx(b.serviceAmountUgx)}</span>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <button onclick="openJobDetail('${b.id}')" class="border border-border text-dark text-xs font-semibold px-3 py-1.5 rounded-lg">Chat</button>
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function advanceProJobStatus(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      if (b.status === 'BOOKED') {
+        b.status = 'EN_ROUTE';
+        b.messages.push({ id: 'm_' + Date.now(), senderId: 'SYSTEM', text: 'Pro is on the way to your location.', time: 'Just now' });
+        saveState();
+        showToast('Status updated: En route');
+      } else if (b.status === 'EN_ROUTE') {
+        b.status = 'IN_PROGRESS';
+        b.messages.push({ id: 'm_' + Date.now(), senderId: 'SYSTEM', text: 'Pro has started work.', time: 'Just now' });
+        saveState();
+        showToast('Status updated: Working');
+      } else if (b.status === 'IN_PROGRESS') {
+        completeTargetBookingId = bookingId;
+        document.getElementById('proofNoteInput').value = '';
+        document.getElementById('completeProofModal').classList.remove('hidden');
+        return;
+      }
+      if (currentScreen === 'jobDetail') renderJobDetail();
+      else renderProJobsScreen();
+    }
+
+    function submitCompleteProof(e) {
+      e.preventDefault();
+      const b = state.bookings.find(x => x.id === completeTargetBookingId);
+      const pro = getCurrentProProfile();
+      const note = document.getElementById('proofNoteInput').value.trim();
+      b.status = 'PENDING_CONFIRMATION';
+      b.messages.push({ id: 'm_done_' + Date.now(), senderId: 'SYSTEM', text: 'Pro marked this job completed.', time: 'Just now' });
+      b.messages.push({ id: 'm_note_' + Date.now(), senderId: pro.userId, text: 'Completion proof: ' + note, time: 'Just now' });
+      saveState();
+      document.getElementById('completeProofModal').classList.add('hidden');
+      showToast('Completion proof sent to customer!');
+      if (currentScreen === 'jobDetail') renderJobDetail();
+      else renderProJobsScreen();
+    }
+
+    // PRO WALLET
+    function renderProWalletScreen() {
+      const pro = getCurrentProProfile();
+      if (!pro) return;
+      document.getElementById('walletAvailable').innerText = formatUgx(pro.availableBalanceUgx);
+      document.getElementById('walletEscrow').innerText = 'Pending in escrow: ' + formatUgx(pro.escrowBalanceUgx);
+
+      const txs = state.walletTx.filter(t => t.proId === pro.id);
+      document.getElementById('walletTxList').innerHTML = txs.length ? txs.map(t => `
+        <div class="py-2.5 flex justify-between items-start gap-2">
+          <div>
+            <span class="font-semibold text-dark block">${escapeHtml(t.title)}</span>
+            <span class="text-[11px] text-muted">${escapeHtml(t.meta)}</span>
+          </div>
+          <span class="font-bold flex-shrink-0 ${t.type === 'ESCROW_RELEASE' ? 'text-success' : 'text-dark'}">
+            ${t.type === 'ESCROW_RELEASE' ? '+' : '-'}${formatUgx(t.amountUgx)}
+          </span>
+        </div>
+      `).join('') : '<p class="text-xs text-muted py-2">No transactions yet.</p>';
+    }
+
+    function openWithdrawModal() {
+      const pro = getCurrentProProfile();
+      const user = getCurrentUser();
+      if (!pro || pro.availableBalanceUgx < 5000) {
+        showToast('Minimum withdrawal balance is UGX 5,000.', 'error');
+        return;
+      }
+      document.getElementById('withdrawAmountInput').value = pro.availableBalanceUgx;
+      document.getElementById('withdrawAmountInput').max = pro.availableBalanceUgx;
+      document.getElementById('withdrawMaxHint').innerText = 'Max available: ' + formatUgx(pro.availableBalanceUgx);
+      document.getElementById('withdrawPhoneInput').value = user.momoNumber || user.phone;
+      document.getElementById('withdrawModal').classList.remove('hidden');
+    }
+
+    function closeWithdrawModal() {
+      document.getElementById('withdrawModal').classList.add('hidden');
+    }
+
+    function submitWithdrawal(e) {
+      e.preventDefault();
+      const pro = getCurrentProProfile();
+      const amount = Number(document.getElementById('withdrawAmountInput').value);
+      const phone = normalizePhone(document.getElementById('withdrawPhoneInput').value);
+      if (amount <= 0 || amount > pro.availableBalanceUgx) {
+        showToast('Invalid withdrawal amount.', 'error');
+        return;
+      }
+      pro.availableBalanceUgx -= amount;
+      state.walletTx.unshift({
+        id: 'tx_' + Date.now(),
+        proId: pro.id,
+        type: 'WITHDRAWAL',
+        amountUgx: amount,
+        title: `Withdrawal to MoMo (${phone})`,
+        meta: 'Just now · Completed'
+      });
+      saveState();
+      closeWithdrawModal();
+      showToast(`${formatUgx(amount)} sent to ${phone}.`);
+      renderProWalletScreen();
+    }
+
+    // ACCOUNT SCREEN
+    function renderAccountScreen() {
+      const user = getCurrentUser();
+      const pro = getCurrentProProfile();
+      const container = document.getElementById('accountContent');
+
+      if (!user) {
+        container.innerHTML = `
+          <div class="bg-white border border-border rounded-xl p-5 text-center space-y-3">
+            <h2 class="text-sm font-bold text-dark">Sign in to Fixjob</h2>
+            <p class="text-xs text-muted">Manage bookings, request quotes, or join Kampala's verified pros.</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="openAuthModal('signin')" class="border border-border py-2.5 rounded-lg text-xs font-semibold text-dark">Sign In</button>
+              <button onclick="openAuthModal('signup')" class="bg-brand text-white py-2.5 rounded-lg text-xs font-semibold">Sign Up</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const initials = user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      container.innerHTML = `
+        <div class="bg-white border border-border rounded-xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-full bg-slate-100 border border-border flex items-center justify-center text-sm font-bold text-dark">${escapeHtml(initials)}</div>
+            <div>
+              <h2 class="text-sm font-bold text-dark">${escapeHtml(user.name)}</h2>
+              <span class="text-xs text-muted">${escapeHtml(user.phone)}</span>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold text-success">✓ Verified</span>
+        </div>
+
+        ${pro ? `
+          <div class="bg-white border border-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-bold text-dark">${user.activeMode === 'PRO' ? 'Switch to Customer Mode' : 'Switch to Pro Mode'}</h3>
+              <p class="text-[11px] text-muted mt-0.5">${user.activeMode === 'PRO' ? 'Browse pros and post your own jobs' : 'Manage leads, jobs & MoMo payouts'}</p>
+            </div>
+            <button onclick="toggleUserMode()" class="bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg flex-shrink-0">Switch</button>
+          </div>
+        ` : `
+          <div class="bg-white border border-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-bold text-dark">Are you a Kampala fundi?</h3>
+              <p class="text-[11px] text-muted mt-0.5">Sign up a Pro account to receive job leads.</p>
+            </div>
+            <button onclick="signOut(); openAuthModal('signup'); setSignupRole('PRO');" class="border border-brand text-brand text-xs font-semibold px-3 py-1.5 rounded-lg flex-shrink-0">Join as Pro</button>
+          </div>
+        `}
+
+        <div class="bg-white border border-border rounded-xl divide-y divide-slate-100 text-xs">
+          <div class="p-3.5 flex justify-between">
+            <span class="text-muted">Saved Address</span>
+            <span class="font-medium text-dark">${escapeHtml(user.neighborhood)}, ${escapeHtml(user.division)}</span>
+          </div>
+          <div class="p-3.5 flex justify-between">
+            <span class="text-muted">Mobile Money</span>
+            <span class="font-medium text-dark">${escapeHtml(user.momoProvider)} · ${escapeHtml(user.momoNumber)}</span>
+          </div>
+          <div class="p-3.5 flex justify-between">
+            <span class="text-muted">ID & Trade Verification</span>
+            <span class="font-semibold text-success">${pro ? escapeHtml(pro.tradeLicenseLabel) : 'National ID Verified'}</span>
+          </div>
+        </div>
+
+        <button onclick="signOut()" class="w-full bg-white border border-border text-red-600 font-semibold py-3 rounded-xl text-xs hover:bg-red-50 transition-colors">
+          Sign Out
+        </button>
+
+        <div class="text-center pt-1">
+          <button onclick="resetDemoData()" class="text-[11px] text-muted hover:text-dark underline">Reset demo data</button>
+          <span class="text-[11px] text-muted block mt-1">fixjob.app · Kampala</span>
+        </div>
+      `;
+    }
+
+    function toggleUserMode() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.activeMode = user.activeMode === 'PRO' ? 'CUSTOMER' : 'PRO';
+      saveState();
+      showToast('Switched to ' + (user.activeMode === 'PRO' ? 'Pro Mode' : 'Customer Mode'));
+      switchScreen(user.activeMode === 'PRO' ? 'proLeads' : 'explore');
+    }
+
+    // INIT
+    window.addEventListener('DOMContentLoaded', () => {
+      switchScreen('explore');
+    });
+  </script>
+</body>
+</html>
+

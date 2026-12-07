@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover" />
+  <title>Fixjob — Kampala Home Services Marketplace</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="text-dark">
+
+  <div class="mobile-shell" id="appShell">
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[100] max-w-[390px] w-[92%] px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium flex items-center space-x-2 transition-all">
+      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i>
+      <span id="toastText" class="flex-1"></span>
+    </div>
+
+    <!-- EXPLORE-ONLY HEADER -->
+    <header id="exploreHeader" class="sticky top-0 z-30 bg-white border-b border-border px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2 min-w-0">
+          <button onclick="switchScreen('explore')" class="text-lg font-bold tracking-tight text-dark flex-shrink-0">
+            Fixjob<span class="text-brand">.</span>
+          </button>
+          <div class="relative">
+            <button onclick="toggleDivisionMenu()" class="flex items-center space-x-1 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md transition-colors">
+              <i data-lucide="map-pin" class="w-3 h-3 text-muted"></i>
+              <span id="currentDivisionText">Kampala</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-muted"></i>
+            </button>
+            <div id="divisionDropdown" class="hidden absolute top-8 left-0 z-50 w-36 bg-white border border-border rounded-xl shadow-lg py-1">
+              <button onclick="setDivision('Kampala')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Kampala (All)</button>
+              <button onclick="setDivision('Nakawa')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Nakawa</button>
+              <button onclick="setDivision('Central')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Central</button>
+              <button onclick="setDivision('Makindye')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Makindye</button>
+              <button onclick="setDivision('Kawempe')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Kawempe</button>
+              <button onclick="setDivision('Rubaga')" class="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">Rubaga</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auth Buttons OR User Menu -->
+        <div id="headerAuthArea" class="flex items-center space-x-1.5 flex-shrink-0">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="mt-2.5 relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="handleSearch(this.value)"
+          placeholder="What do you need done? (plumber, Yaka, geyser...)"
+          class="w-full bg-slate-50 border border-border rounded-lg pl-9 pr-3 py-2 text-xs text-dark placeholder-slate-400 focus:outline-none focus:border-brand focus:bg-white transition-all"
+        />
+      </div>
+
+      <!-- Monochrome Category Strip -->
+      <div id="categoryTabs" class="flex space-x-4 mt-3 overflow-x-auto hide-scrollbar border-b border-transparent">
+        <!-- Rendered by JS -->
+      </div>
+    </header>
+
+    <!-- SCREEN 1: EXPLORE (THUMBTACK-STYLE PUBLIC HOME) -->
+    <main id="screenExplore" class="px-4 py-3 flex-1 pb-20 space-y-3">
+      <!-- Thumbtack Guided Project Matcher Trigger -->
+      <div class="bg-white border border-border rounded-xl p-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-xs font-bold text-dark">Compare quotes from Kampala pros</h2>
+          <p class="text-[11px] text-muted mt-0.5 truncate">Answer 3 quick questions and get matched in minutes.</p>
+        </div>
+        <button onclick="openMatcher()" class="bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-3 py-2 rounded-lg flex-shrink-0 transition-colors">
+          Get Matched
+        </button>
+      </div>
+
+      <!-- Sort & Count -->
+      <div class="flex items-center justify-between text-xs text-muted pt-0.5">
+        <span id="resultsCount">0 verified pros</span>
+        <div class="flex items-center space-x-1">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-400"></i>
+          <select id="sortSelect" onchange="handleSort(this.value)" class="bg-transparent text-xs text-slate-700 font-medium focus:outline-none cursor-pointer">
+            <option value="rating">Top rated</option>
+            <option value="rate">Lowest rate</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pros List -->
+      <div id="prosList" class="space-y-3"></div>
+    </main>
+
+    <!-- SCREEN 1B: THUMBTACK 3-STEP GUIDED SERVICE MATCHER -->
+    <main id="screenMatcher" class="hidden flex-1 flex-col bg-canvas pb-8">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3 flex items-center justify-between">
+        <button onclick="matcherBack()" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <span id="matcherStepTitle" class="text-xs font-bold text-dark">Step 1 of 3 · What do you need?</span>
+        <button onclick="switchScreen('explore')" class="text-xs text-muted hover:text-dark">Cancel</button>
+      </div>
+      <!-- Thin Progress Line -->
+      <div class="h-1 bg-slate-200 w-full">
+        <div id="matcherProgressBar" class="h-1 bg-brand transition-all duration-300" style="width: 33%"></div>
+      </div>
+
+      <div id="matcherBody" class="px-4 py-4 flex-1 space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </main>
+
+    <!-- SCREEN 2: PRO PROFILE -->
+    <main id="screenProfile" class="hidden flex-1 pb-24 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-2.5 flex items-center justify-between">
+        <button onclick="switchScreen('explore')" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <span class="text-xs font-bold text-dark">Pro Profile</span>
+        <button onclick="shareProLink()" class="p-1 text-slate-600 hover:text-dark">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="profileContent" class="space-y-3 px-4 py-3"></div>
+
+      <!-- Sticky Bottom Bar (Bottom Nav is hidden on Profile) -->
+      <div class="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-[430px] bg-white border-t border-border px-4 py-3 flex items-center space-x-2.5">
+        <button onclick="requestQuoteFromProfile()" class="px-3.5 py-3 border border-border rounded-lg text-xs font-semibold text-dark hover:bg-slate-50 transition-colors">
+          Request Quote
+        </button>
+        <button onclick="openBookingFromProfile()" class="flex-1 bg-brand hover:bg-brand-dark text-white text-xs font-bold py-3 px-4 rounded-lg flex items-center justify-between transition-colors">
+          <span id="bookVisitBtnText">Book Visit</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: POST A JOB -->
+    <main id="screenPostJob" class="hidden flex-1 pb-24 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3">
+        <h1 class="text-base font-bold text-dark">Post a Job</h1>
+        <p class="text-[11px] text-muted">Receive custom quotes from verified Kampala pros</p>
+      </div>
+
+      <form onsubmit="handlePostJobSubmit(event)" class="px-4 py-4 space-y-3.5">
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <label class="text-xs font-bold text-dark block mb-2">Service Category</label>
+          <div class="grid grid-cols-3 gap-2" id="postJobCategoryGrid"></div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Job Title</label>
+            <input type="text" id="jobTitle" required placeholder="e.g. Overhead water tank pipe leak" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Description</label>
+            <textarea id="jobDesc" rows="3" required placeholder="Describe the issue, access details, or parts already on site..." class="w-full bg-slate-50 border border-border rounded-lg p-3 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white resize-none"></textarea>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Photo (optional)</label>
+            <label class="flex items-center justify-center space-x-2 border border-dashed border-slate-300 rounded-lg p-3 cursor-pointer hover:bg-slate-50 transition-colors">
+              <i data-lucide="camera" class="w-4 h-4 text-muted"></i>
+              <span class="text-xs text-muted">Attach photo of the issue</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePostJobPhoto(this)" />
+            </label>
+            <div id="postJobPhotoPreview" class="hidden mt-2 relative w-20 h-20 rounded-lg overflow-hidden border border-border">
+              <img id="postJobPhotoImg" class="w-full h-full object-cover" />
+              <button type="button" onclick="clearPostJobPhoto()" class="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+          <label class="text-xs font-bold text-dark block">Location in Kampala</label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <span class="text-[10px] text-muted block mb-1">Division</span>
+              <select id="jobDivision" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark focus:outline-none focus:border-brand">
+                <option value="Nakawa">Nakawa</option>
+                <option value="Central">Central</option>
+                <option value="Makindye">Makindye</option>
+                <option value="Kawempe">Kawempe</option>
+                <option value="Rubaga">Rubaga</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-[10px] text-muted block mb-1">Neighborhood</span>
+              <input type="text" id="jobNeighborhood" required placeholder="e.g. Ntinda" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark focus:outline-none focus:border-brand" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1.5">When do you need this?</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectTiming('TODAY')" id="timing_TODAY" class="timing-btn py-2 px-1 rounded-lg border text-xs font-semibold border-brand bg-violet-50 text-brand">Today</button>
+              <button type="button" onclick="selectTiming('THIS_WEEK')" id="timing_THIS_WEEK" class="timing-btn py-2 px-1 rounded-lg border text-xs font-medium border-border text-slate-600 bg-white">This week</button>
+              <button type="button" onclick="selectTiming('FLEXIBLE')" id="timing_FLEXIBLE" class="timing-btn py-2 px-1 rounded-lg border text-xs font-medium border-border text-slate-600 bg-white">Flexible</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-dark block mb-1">Estimated Budget (UGX, optional)</label>
+            <input type="number" id="jobBudget" placeholder="e.g. 150000" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark focus:outline-none focus:border-brand" />
+            <div class="flex space-x-1.5 mt-2">
+              <button type="button" onclick="document.getElementById('jobBudget').value=50000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">50k</button>
+              <button type="button" onclick="document.getElementById('jobBudget').value=100000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">100k</button>
+              <button type="button" onclick="document.getElementById('jobBudget').value=150000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">150k</button>
+              <button type="button" onclick="document.getElementById('jobBudget').value=250000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">250k</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-1.5 text-[11px] text-muted px-1">
+          <i data-lucide="lock" class="w-3.5 h-3.5 flex-shrink-0"></i>
+          <span>Your phone number stays private until you accept a quote.</span>
+        </div>
+
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 px-4 rounded-xl text-xs transition-colors">
+          Post Job Request
+        </button>
+      </form>
+    </main>
+
+    <!-- SCREEN 4: MY ORDERS & QUOTES -->
+    <main id="screenOrders" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 pt-3 pb-0">
+        <h1 class="text-base font-bold text-dark mb-2.5">Orders</h1>
+        <div class="grid grid-cols-3 text-center text-xs font-semibold">
+          <button onclick="setOrdersTab('active')" id="tabActiveOrders" class="orders-tab pb-2.5 border-b-2 border-brand text-brand">Active</button>
+          <button onclick="setOrdersTab('quotes')" id="tabQuotesOrders" class="orders-tab pb-2.5 border-b-2 border-transparent text-muted hover:text-dark">Quotes</button>
+          <button onclick="setOrdersTab('history')" id="tabHistoryOrders" class="orders-tab pb-2.5 border-b-2 border-transparent text-muted hover:text-dark">History</button>
+        </div>
+      </div>
+      <div class="px-4 py-3.5 space-y-3" id="ordersTabContent"></div>
+    </main>
+
+    <!-- SCREEN 5: CHECKOUT & MOMO ESCROW -->
+    <main id="screenCheckout" class="hidden flex-1 pb-8 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3 flex items-center justify-between">
+        <button onclick="switchScreen(previousScreen || 'explore')" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <span class="text-xs font-bold text-dark">Confirm & Pay</span>
+        <div class="w-5"></div>
+      </div>
+
+      <div class="px-4 py-4 space-y-3.5">
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <h2 id="checkoutTitle" class="text-xs font-bold text-dark">Service</h2>
+          <p id="checkoutProName" class="text-[11px] text-muted mt-0.5">Pro Name</p>
+        </div>
+
+        <form onsubmit="handleTriggerMomoPin(event)" class="space-y-3.5">
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-dark">Schedule & Address</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-muted block mb-1">Date</label>
+                <input type="date" id="checkoutDate" required class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark" />
+              </div>
+              <div>
+                <label class="text-[10px] text-muted block mb-1">Time Slot</label>
+                <select id="checkoutTime" class="w-full bg-slate-50 border border-border rounded-lg px-2 py-1.5 text-xs text-dark">
+                  <option value="10:00 AM">10:00 AM</option>
+                  <option value="12:00 PM">12:00 PM</option>
+                  <option value="02:00 PM">02:00 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] text-muted block mb-1">Kampala Address</label>
+              <input type="text" id="checkoutAddress" required placeholder="e.g. Ministers Village, Ntinda" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+            </div>
+            <div>
+              <label class="text-[10px] text-muted block mb-1">Gate / Landmark Note</label>
+              <input type="text" id="checkoutLandmark" placeholder="e.g. Green gate opposite Shell" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-dark">Payment Method</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="selectMomoProvider('MTN')" id="provider_MTN" class="p-2.5 rounded-lg border text-xs font-semibold border-brand bg-violet-50 text-brand">MTN MoMo</button>
+              <button type="button" onclick="selectMomoProvider('AIRTEL')" id="provider_AIRTEL" class="p-2.5 rounded-lg border text-xs font-medium border-border bg-white text-slate-700">Airtel Money</button>
+            </div>
+            <div>
+              <label class="text-[10px] text-muted block mb-1">Mobile Money Number</label>
+              <div class="flex items-center">
+                <span class="bg-slate-100 border border-r-0 border-border text-slate-600 px-2.5 py-2 text-xs rounded-l-lg">+256</span>
+                <input type="text" id="checkoutPhone" required placeholder="772123456" class="w-full bg-slate-50 border border-border rounded-r-lg px-3 py-2 text-xs text-dark" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-border rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between text-muted">
+              <span>Service Fee</span>
+              <span id="breakdownService" class="font-semibold text-dark">UGX 0</span>
+            </div>
+            <div class="flex justify-between text-muted">
+              <span>Escrow Protection (5%)</span>
+              <span id="breakdownEscrow">UGX 0</span>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex justify-between font-bold text-dark text-sm">
+              <span>Total</span>
+              <span id="breakdownTotal" class="text-brand">UGX 0</span>
+            </div>
+            <div class="pt-1 flex items-center space-x-1.5 text-[11px] text-muted">
+              <i data-lucide="lock" class="w-3.5 h-3.5 flex-shrink-0"></i>
+              <span>Held safely in Fixjob Escrow until you confirm completion.</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3.5 px-4 rounded-xl text-xs transition-colors">
+            <span id="payBtnLabel">Pay via MoMo</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- SCREEN 6: ACTIVE JOB TRACKER & CHAT -->
+    <main id="screenJobDetail" class="hidden flex-1 flex-col bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center space-x-2 min-w-0">
+          <button onclick="exitJobDetail()" class="p-1 -ml-1 text-slate-700 hover:text-dark">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="jobDetailCounterparty" class="text-xs font-bold text-dark truncate">Counterparty</h2>
+            <span id="jobDetailTitle" class="text-[10px] text-muted block truncate">Service</span>
+          </div>
+        </div>
+        <button onclick="openCallModal()" class="flex items-center space-x-1 border border-border bg-white hover:bg-slate-50 text-dark px-2.5 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0">
+          <i data-lucide="phone" class="w-3.5 h-3.5 text-success"></i>
+          <span>Call</span>
+        </button>
+      </div>
+
+      <!-- 4-Step Milestone Bar -->
+      <div class="bg-white border-b border-border px-4 py-3">
+        <div class="flex items-center justify-between relative">
+          <div class="absolute left-4 right-4 top-3 h-0.5 bg-slate-100 z-0"></div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_1" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">1</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">Booked</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_2" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">2</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">En route</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_3" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">3</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">Working</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="step_4" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border">4</div>
+            <span class="text-[10px] mt-1 font-medium text-muted">Confirm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Strip (Release Funds or Leave Review) -->
+      <div id="jobDetailActionStrip" class="hidden bg-white border-b border-border px-4 py-2.5"></div>
+
+      <!-- Chat Thread -->
+      <div id="chatMessages" class="flex-1 px-4 py-3 space-y-2.5 overflow-y-auto min-h-[260px]"></div>
+
+      <!-- Chat Composer (Bottom Nav is hidden here) -->
+      <form onsubmit="sendChatMessage(event)" class="sticky bottom-0 p-2.5 bg-white border-t border-border flex items-center space-x-2">
+        <input type="text" id="chatInput" placeholder="Write a message..." class="flex-1 bg-slate-50 border border-border rounded-full px-3.5 py-2 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+        <button type="submit" class="p-2 bg-brand hover:bg-brand-dark text-white rounded-full">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </main>
+
+    <!-- SCREEN 7: PRO LEADS & QUOTES -->
+    <main id="screenProLeads" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 pt-3 pb-0">
+        <div class="flex items-center justify-between mb-2.5 gap-2">
+          <div class="min-w-0">
+            <h1 class="text-base font-bold text-dark">Leads</h1>
+            <span id="proLeadsSubtitle" class="text-[11px] text-muted block truncate">Kampala requests</span>
+          </div>
+          <div class="flex items-center space-x-1.5 flex-shrink-0">
+            <button onclick="openTopUpModal()" id="proLeadsWalletPill" class="border border-brand/30 bg-violet-50 text-brand px-2.5 py-1 rounded-full text-[11px] font-bold">
+              UGX 0
+            </button>
+            <button onclick="toggleProAvailability()" id="proAvailabilityBtn" class="flex items-center space-x-1.5 border border-border px-2.5 py-1 rounded-full text-xs font-medium bg-white">
+              <span id="proAvailDot" class="w-2 h-2 rounded-full bg-success"></span>
+              <span id="proAvailText">Available</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 text-center text-xs font-semibold">
+          <button onclick="setProLeadsTab('new')" id="tabProLeadsNew" class="pro-leads-tab pb-2.5 border-b-2 border-brand text-brand">New Leads</button>
+          <button onclick="setProLeadsTab('sent')" id="tabProLeadsSent" class="pro-leads-tab pb-2.5 border-b-2 border-transparent text-muted">Sent Quotes</button>
+        </div>
+      </div>
+      <div id="proPerformanceBanner" class="px-4 pt-3"></div>
+      <div class="px-4 py-3.5 space-y-3" id="proLeadsList"></div>
+    </main>
+
+    <!-- SCREEN 8: PRO JOBS -->
+    <main id="screenProJobs" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 pt-3 pb-0">
+        <div class="flex items-center justify-between mb-2.5">
+          <h1 class="text-base font-bold text-dark">Jobs</h1>
+          <button onclick="switchScreen('proWallet')" id="proJobsWalletLink" class="text-xs font-semibold text-brand">Wallet</button>
+        </div>
+        <div class="grid grid-cols-2 text-center text-xs font-semibold">
+          <button onclick="setProJobsTab('active')" id="tabProJobsActive" class="pro-jobs-tab pb-2.5 border-b-2 border-brand text-brand">Active</button>
+          <button onclick="setProJobsTab('completed')" id="tabProJobsCompleted" class="pro-jobs-tab pb-2.5 border-b-2 border-transparent text-muted">Completed</button>
+        </div>
+      </div>
+      <div class="px-4 py-3.5 space-y-3" id="proJobsList"></div>
+    </main>
+
+    <!-- SCREEN 8B: PRO WALLET -->
+    <main id="screenProWallet" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3">
+        <h1 class="text-base font-bold text-dark">MoMo Wallet</h1>
+      </div>
+      <div class="px-4 py-4 space-y-3.5">
+        <div class="bg-white border border-border rounded-xl p-4">
+          <span class="text-[11px] text-muted block">Available Balance (Lead Credits &amp; Payouts)</span>
+          <span id="walletAvailable" class="text-xl font-bold text-dark mt-0.5 block">UGX 0</span>
+          <span id="walletEscrow" class="text-xs text-muted mt-1 block">Pending in escrow: UGX 0</span>
+          <div class="grid grid-cols-2 gap-2 mt-3.5">
+            <button onclick="openTopUpModal()" class="border border-brand text-brand hover:bg-violet-50 text-xs font-bold py-2.5 rounded-lg transition-colors">
+              Top Up via MoMo
+            </button>
+            <button onclick="openWithdrawModal()" class="bg-brand hover:bg-brand-dark text-white text-xs font-bold py-2.5 rounded-lg transition-colors">
+              Withdraw to MoMo
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3.5">
+          <h3 class="text-xs font-bold text-dark mb-2.5">Transaction History</h3>
+          <div class="divide-y divide-slate-100 text-xs" id="walletTxList"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 9: ACCOUNT, VERIFICATION & AUTH -->
+    <main id="screenAccount" class="hidden flex-1 pb-20 bg-canvas">
+      <div class="sticky top-0 z-20 bg-white border-b border-border px-4 py-3">
+        <h1 class="text-base font-bold text-dark">Account</h1>
+      </div>
+      <div id="accountContent" class="px-4 py-4 space-y-3.5"></div>
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-[430px] border-t border-border bg-white/95 backdrop-blur-md">
+      <div class="grid grid-cols-4 h-14" id="navTabsContainer"></div>
+    </nav>
+
+    <!-- AUTH MODAL (SIGN IN / SIGN UP) -->
+    <div id="authModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-3 sm:p-4">
+      <div id="authModalCard" class="modal-card bg-white w-full max-w-[430px] rounded-2xl border border-border p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-bold text-dark">Fixjob<span class="text-brand">.</span></span>
+          <button onclick="closeAuthModal()" class="p-1 text-muted hover:text-dark">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Tabs: Sign In | Sign Up -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
+          <button type="button" onclick="switchAuthTab('signin')" id="authTabSignIn" class="py-2 rounded-md bg-white text-dark shadow-xs">Sign In</button>
+          <button type="button" onclick="switchAuthTab('signup')" id="authTabSignUp" class="py-2 rounded-md text-muted">Sign Up</button>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Phone Number</label>
+            <input type="text" id="loginPhone" required placeholder="0772123456 or +256772123456" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2.5 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Password</label>
+            <input type="password" id="loginPassword" required placeholder="Enter password" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2.5 text-xs text-dark focus:outline-none focus:border-brand focus:bg-white" />
+          </div>
+          <p id="loginError" class="hidden text-xs text-red-600 font-medium"></p>
+          <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs transition-colors">
+            Sign In
+          </button>
+
+          <div class="pt-2 border-t border-slate-100">
+            <span class="text-[10px] text-muted block mb-1.5">Quick demo accounts (password: <code class="text-dark">password123</code>):</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="fillDemoLogin('customer')" class="text-[11px] font-medium border border-border rounded-lg py-1.5 hover:bg-slate-50 text-slate-700">Fill Customer</button>
+              <button type="button" onclick="fillDemoLogin('pro')" class="text-[11px] font-medium border border-border rounded-lg py-1.5 hover:bg-slate-50 text-slate-700">Fill Pro (Plumber)</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signUpForm" onsubmit="handleSignUp(event)" class="hidden space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1.5">Account Type</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setSignupRole('CUSTOMER')" id="signupRoleCust" class="p-2.5 rounded-lg border text-left border-brand bg-violet-50 text-brand">
+                <span class="text-xs font-bold block">I need a Pro</span>
+                <span class="text-[10px] text-muted">Hire verified fundis</span>
+              </button>
+              <button type="button" onclick="setSignupRole('PRO')" id="signupRolePro" class="p-2.5 rounded-lg border text-left border-border text-slate-700">
+                <span class="text-xs font-bold block">Join as a Pro</span>
+                <span class="text-[10px] text-muted">Get jobs in Kampala</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Full Name</label>
+              <input type="text" id="signupName" required placeholder="e.g. Sarah Nambi" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Phone (+256)</label>
+              <input type="text" id="signupPhone" required placeholder="0772000111" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Division</label>
+              <select id="signupDivision" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+                <option value="Nakawa">Nakawa</option>
+                <option value="Central">Central</option>
+                <option value="Makindye">Makindye</option>
+                <option value="Kawempe">Kawempe</option>
+                <option value="Rubaga">Rubaga</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Neighborhood</label>
+              <input type="text" id="signupNeighborhood" required placeholder="e.g. Ntinda" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <!-- Pro-only Onboarding Fields -->
+          <div id="signupProFields" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Business Name</label>
+              <input type="text" id="signupBizName" placeholder="e.g. Kampala Rapid Electric" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] font-semibold text-dark block mb-1">Primary Trade</label>
+                <select id="signupCategory" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+                  <option value="Plumbing">Plumbing</option>
+                  <option value="Electrical">Electrical</option>
+                  <option value="Cleaning">Cleaning</option>
+                  <option value="Compound">Compound</option>
+                  <option value="Painting">Painting</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-dark block mb-1">Base Rate (UGX)</label>
+                <input type="number" id="signupRate" value="60000" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-dark block mb-1">Short Bio</label>
+              <input type="text" id="signupBio" placeholder="Describe your experience & tools..." class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-dark block mb-1">Password</label>
+            <input type="password" id="signupPassword" required minlength="6" placeholder="Minimum 6 characters" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark" />
+          </div>
+
+          <p id="signupError" class="hidden text-xs text-red-600 font-medium"></p>
+          <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs transition-colors">
+            Create Account
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- SEND QUOTE MODAL SHEET (PRO) -->
+    <div id="sendQuoteModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-3 sm:p-4">
+      <form onsubmit="submitProQuote(event)" class="modal-card bg-white w-full max-w-[430px] rounded-2xl border border-border p-5 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Send Quote</h3>
+          <button type="button" onclick="closeSendQuoteModal()" class="p-1 text-muted hover:text-dark"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="bg-slate-50 border border-border rounded-lg p-2.5">
+          <span id="quoteModalJobTitle" class="text-xs font-bold text-dark block">Job Title</span>
+          <span id="quoteModalJobMeta" class="text-[11px] text-muted">Client budget</span>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Your Quote Amount (UGX)</label>
+          <input type="number" id="quoteAmountInput" required min="10000" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-sm font-bold text-dark focus:outline-none focus:border-brand" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Arrival Time</label>
+            <select id="quoteEtaInput" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+              <option value="Today, in 1 hr">Today, in 1 hr</option>
+              <option value="Today, in 2 hrs">Today, in 2 hrs</option>
+              <option value="Today, 4:00 PM">Today, 4:00 PM</option>
+              <option value="Tomorrow morning">Tomorrow morning</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-dark block mb-1">Service Warranty</label>
+            <select id="quoteWarrantyInput" class="w-full bg-slate-50 border border-border rounded-lg px-2.5 py-2 text-xs text-dark">
+              <option value="30-day warranty">30-day warranty</option>
+              <option value="14-day warranty">14-day warranty</option>
+              <option value="Standard check">Standard check</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Note to Client</label>
+          <textarea id="quoteNoteInput" rows="3" required placeholder="Explain what's included in your price..." class="w-full bg-slate-50 border border-border rounded-lg p-2.5 text-xs text-dark resize-none focus:outline-none focus:border-brand"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">
+          Submit Official Quote
+        </button>
+      </form>
+    </div>
+
+    <!-- MOMO PIN MODAL -->
+    <div id="momoPinModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
+      <div class="modal-card bg-white rounded-2xl max-w-xs w-full p-5 space-y-4 border border-border shadow-xl text-center">
+        <div class="w-11 h-11 bg-violet-50 text-brand rounded-full flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-dark">Authorize MoMo Escrow</h3>
+          <p id="momoPinDesc" class="text-xs text-muted mt-1">Enter your PIN to authorize payment.</p>
+        </div>
+        <input type="password" id="momoPinInput" maxlength="4" value="1234" class="w-32 mx-auto block text-center tracking-widest text-lg font-bold border border-border rounded-lg py-1.5 bg-slate-50 focus:outline-none focus:border-brand" />
+        <div class="space-y-2">
+          <button onclick="confirmMomoPayment()" class="w-full bg-brand hover:bg-brand-dark text-white text-xs font-bold py-3 rounded-lg">Confirm Payment</button>
+          <button onclick="closeMomoPinModal()" class="w-full text-muted text-xs py-1">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALL MODAL (ONLY UNLOCKED IN ACTIVE FUNDED BOOKING) -->
+    <div id="callProModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 border border-border shadow-xl text-center">
+        <h3 class="text-sm font-bold text-dark">Direct Phone Call</h3>
+        <p class="text-xs text-muted">Escrow is funded. You can call directly to coordinate arrival:</p>
+        <div id="callPhoneDisplay" class="bg-slate-50 p-2.5 rounded-lg border border-border text-sm font-bold text-dark">+256 782 998877</div>
+        <a id="callPhoneLink" href="tel:+256782998877" class="block w-full bg-success text-white text-xs font-bold py-2.5 rounded-lg">Dial Number</a>
+        <button onclick="document.getElementById('callProModal').classList.add('hidden')" class="w-full text-muted text-xs py-1">Close</button>
+      </div>
+    </div>
+
+    <!-- COMPLETE & UPLOAD PROOF MODAL (PRO) -->
+    <div id="completeProofModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-3 sm:p-4">
+      <form onsubmit="submitCompleteProof(event)" class="modal-card bg-white w-full max-w-[430px] rounded-2xl border border-border p-5 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Complete Job & Submit Proof</h3>
+          <button type="button" onclick="document.getElementById('completeProofModal').classList.add('hidden')" class="p-1 text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <p class="text-xs text-muted">Attach a completion note (and optional photo) so the client can verify and release escrow.</p>
+        <textarea id="proofNoteInput" rows="2" required placeholder="e.g. Replaced pressure switch and tested at 2.5 bar." class="w-full bg-slate-50 border border-border rounded-lg p-2.5 text-xs text-dark resize-none"></textarea>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">Mark Done & Notify Client</button>
+      </form>
+    </div>
+
+    <!-- WITHDRAW MODAL (PRO) -->
+    <div id="withdrawModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-3 sm:p-4">
+      <form onsubmit="submitWithdrawal(event)" class="modal-card bg-white w-full max-w-[430px] rounded-2xl border border-border p-5 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Withdraw to Mobile Money</h3>
+          <button type="button" onclick="closeWithdrawModal()" class="p-1 text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Amount (UGX)</label>
+          <input type="number" id="withdrawAmountInput" required min="5000" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-sm font-bold text-dark" />
+          <span id="withdrawMaxHint" class="text-[11px] text-muted mt-1 block"></span>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Destination Number</label>
+          <input type="text" id="withdrawPhoneInput" required class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+        </div>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">Confirm Withdrawal</button>
+      </form>
+    </div>
+
+    <!-- REVIEW MODAL (CUSTOMER) -->
+    <div id="reviewModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-3 sm:p-4">
+      <form onsubmit="submitReview(event)" class="modal-card bg-white w-full max-w-[430px] rounded-2xl border border-border p-5 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Rate Pro</h3>
+          <button type="button" onclick="document.getElementById('reviewModal').classList.add('hidden')" class="p-1 text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex space-x-2" id="reviewStarPicker"></div>
+        <textarea id="reviewCommentInput" rows="3" required placeholder="How was the work quality and timeliness?" class="w-full bg-slate-50 border border-border rounded-lg p-2.5 text-xs text-dark resize-none"></textarea>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">Submit Review</button>
+      </form>
+    </div>
+
+    <!-- UNLOCK PAY-PER-LEAD MODAL (PRO) -->
+    <div id="unlockLeadModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-3 sm:p-4">
+      <div class="modal-card bg-white w-full max-w-[430px] rounded-2xl border border-border p-5 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Unlock Customer Lead</h3>
+          <button type="button" onclick="closeUnlockLeadModal()" class="p-1 text-muted hover:text-dark"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="bg-slate-50 border border-border rounded-xl p-3 space-y-1">
+          <span id="unlockLeadTitle" class="text-xs font-bold text-dark block">Job Title</span>
+          <span id="unlockLeadMeta" class="text-[11px] text-muted block">Division · Competition</span>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between text-muted">
+            <span>Category base (<span id="unlockBreakCat">Plumbing</span>)</span>
+            <span id="unlockBreakBase" class="font-medium text-dark">UGX 0</span>
+          </div>
+          <div class="flex justify-between text-muted">
+            <span>Location tier (<span id="unlockBreakDiv">Nakawa</span>)</span>
+            <span id="unlockBreakLoc" class="font-medium text-dark">1.0x</span>
+          </div>
+          <div class="flex justify-between text-muted">
+            <span>Competition (<span id="unlockBreakQuotes">0/4</span>)</span>
+            <span id="unlockBreakComp" class="font-medium text-dark">+0%</span>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex justify-between font-bold text-dark text-sm">
+            <span>Lead Access Fee</span>
+            <span id="unlockLeadFee" class="text-brand">UGX 0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs px-1">
+          <span class="text-muted">Your Wallet Balance</span>
+          <span id="unlockWalletBalance" class="font-bold text-dark">UGX 0</span>
+        </div>
+
+        <div id="unlockLeadActions" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- TOP UP WALLET MODAL (PRO) -->
+    <div id="topUpModal" class="hidden modal-overlay fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-3 sm:p-4">
+      <form onsubmit="submitTopUp(event)" class="modal-card bg-white w-full max-w-[430px] rounded-2xl border border-border p-5 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-dark">Top Up Lead Credits via MoMo</h3>
+          <button type="button" onclick="closeTopUpModal()" class="p-1 text-muted hover:text-dark"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">Amount (UGX)</label>
+          <input type="number" id="topUpAmountInput" required min="5000" value="30000" class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-sm font-bold text-dark" />
+          <div class="flex space-x-1.5 mt-2">
+            <button type="button" onclick="document.getElementById('topUpAmountInput').value=15000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">15k</button>
+            <button type="button" onclick="document.getElementById('topUpAmountInput').value=30000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">30k</button>
+            <button type="button" onclick="document.getElementById('topUpAmountInput').value=50000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">50k</button>
+            <button type="button" onclick="document.getElementById('topUpAmountInput').value=100000" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded font-medium">100k</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-dark block mb-1">MoMo Number</label>
+          <input type="text" id="topUpPhoneInput" required class="w-full bg-slate-50 border border-border rounded-lg px-3 py-2 text-xs text-dark" />
+        </div>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-lg text-xs">
+          Deposit Lead Credits
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
