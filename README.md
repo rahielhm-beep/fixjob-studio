@@ -1,22 +1,45 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+🛠️ FixJob (fixjob.app)
 
-# Run and deploy your AI Studio app
+Your trusted on-demand home services marketplace.
 
-This contains everything you need to run your app locally.
+FixJob is a full-stack, on-demand home services platform that connects homeowners and businesses with verified, skilled professionals. Whether you need an emergency plumber, a deep home cleaning, appliance repair, or salon services at home, FixJob makes booking reliable professionals seamless, transparent, and hassle-free.
 
-View your app in AI Studio: https://ai.studio/apps/d61a9e8f-d43f-4958-b245-8a974499f79a
+🌐 Live Website: https://fixjob.app
 
-## Run Locally
+✨ Key Features
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+👤 For Customers
 
+Smart Service Discovery: Browse categorized home services (Plumbing, Electrical, Cleaning, Salon & Spa, Appliance Repair, Carpentry, Painting, Pest Control, etc.).
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+Instant & Scheduled Booking: Book a professional for immediate assistance or schedule a service for a convenient date and time slot.
+
+Transparent Upfront Pricing: View standardized rate cards before booking—no hidden charges or surprise fees.
+
+Real-Time Tracking: Track your service professional’s arrival status and location in real time.
+
+Verified Professionals: Access detailed profiles, ratings, reviews, and background-verification badges for every service provider.
+
+Secure In-App Payments: Multiple payment options including credit/debit cards, digital wallets, and cash on delivery, complete with automated digital invoicing.
+
+Ratings & Reviews: Rate completed jobs and leave feedback to maintain high platform quality.
+
+👷 For Service Professionals (Partners)
+
+Partner Onboarding & Verification: Streamlined registration with document upload for KYC, skill certification, and background checks.
+
+Job Management Dashboard: Accept or decline incoming job requests, manage daily schedules, and view service locations with integrated map navigation.
+
+Earnings & Payouts: Track daily/weekly earnings, view commission breakdowns, and request instant bank payouts.
+
+Availability Toggle: Go online or offline with a single tap to control work hours.
+
+🛡️ For Administrators
+
+Comprehensive Admin Panel: Manage users, service partners, categories, sub-services, and dynamic pricing.
+
+Verification Workflow: Review and approve partner KYC documents and certifications.
+
+Dispute Resolution & Support: Handle customer complaints, process refunds, and monitor live job statuses.
+
+Analytics & Reporting: Track platform revenue, booking trends, user retention, and partner performance.
