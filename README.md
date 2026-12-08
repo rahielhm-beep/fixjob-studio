@@ -1,7 +1,7 @@
 # FixJob — Kampala Home Services Marketplace
 
 **FixJob** is an on-demand home services marketplace web application built specifically for **Kampala, Uganda**. Modeled after modern high-trust service platforms, it connects Kampala households with verified salon stylists, cleaners, appliance technicians, electricians, plumbers, painters, and smart security installers with transparent **UGX** pricing and local payment support.
-🌐 Live Website: https://fixjob.app
+🌐 Live Website: https://fixjob.app/website
 
 ---
 
