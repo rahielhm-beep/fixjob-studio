@@ -41,6 +41,7 @@ fun FixjobApp(viewModel: FixjobViewModel) {
 
     when (state.currentScreen) {
         AppScreen.EXPLORE -> ExploreNativeScreen(viewModel = viewModel, state = state, modifier = Modifier.fillMaxSize())
+        AppScreen.MATCHER -> ServiceMatcherNativeScreen(viewModel = viewModel, state = state, modifier = Modifier.fillMaxSize())
         AppScreen.PROFILE -> ProProfileNativeScreen(viewModel = viewModel, state = state, modifier = Modifier.fillMaxSize())
         AppScreen.CHECKOUT -> CheckoutNativeScreen(viewModel = viewModel, state = state, modifier = Modifier.fillMaxSize())
         AppScreen.ORDERS -> OrdersNativeScreen(viewModel = viewModel, state = state, modifier = Modifier.fillMaxSize())
