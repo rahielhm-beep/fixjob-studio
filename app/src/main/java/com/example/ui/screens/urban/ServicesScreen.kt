@@ -50,7 +50,7 @@ fun ServicesScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Services Catalog", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color(0xFF111827)) },
+                title = { Text("Search Service", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color(0xFF111827)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
         },
@@ -94,7 +94,26 @@ fun ServicesScreen(
                 .background(Color(0xFFF8F9FA))
                 .padding(innerPadding)
         ) {
-            // Category Chips
+            // Search Input matching reference design
+            OutlinedTextField(
+                value = state.searchQuery,
+                onValueChange = { viewModel.setSearchQuery(it) },
+                placeholder = { Text("Search Popular Service..", fontSize = 12.sp, color = Color.Gray) },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp)) },
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedBorderColor = Color(0xFF1D4ED8),
+                    unfocusedBorderColor = Color(0xFFE2E8F0)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                singleLine = true
+            )
+
+            // Category Chips (All, Cleaning, Plumber, Repairing...)
             val categories = listOf("All") + state.categories.map { it.name }
             Row(
                 modifier = Modifier
@@ -116,7 +135,7 @@ fun ServicesScreen(
                             color = if (selected) Color.White else Color(0xFF334155),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                     }
                 }
@@ -126,10 +145,10 @@ fun ServicesScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 items(filteredServices) { service ->
-                    ServiceRowCard(
+                    ServiceRowCardUrban(
                         service = service,
                         viewModel = viewModel,
                         onViewDetails = { selectedServiceDetail = service }
@@ -206,62 +225,61 @@ fun ServicesScreen(
 }
 
 @Composable
-fun ServiceRowCard(service: ServiceItem, viewModel: UrbanViewModel, onViewDetails: () -> Unit) {
-    val state by viewModel.state.collectAsState()
-    val cartItem = state.cart.find { it.serviceItem.id == service.id }
-    val qty = cartItem?.quantity ?: 0
-
+fun ServiceRowCardUrban(service: ServiceItem, viewModel: UrbanViewModel, onViewDetails: () -> Unit) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(service.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF111827))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(12.dp))
-                    Text("${service.rating} (${service.reviewCount}) · ${service.durationMins} mins", fontSize = 10.sp, color = Color.Gray)
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(service.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF111827))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(12.dp))
+                        Text("${service.rating} (${service.reviewCount} reviews)", fontSize = 11.sp, color = Color.Gray)
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text("UGX ${service.priceUgx.toInt()}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1D4ED8))
                 }
-                Text("UGX ${service.priceUgx.toInt()}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1D4ED8))
-                TextButton(onClick = onViewDetails, contentPadding = PaddingValues(0.dp)) {
-                    Text("View details", fontSize = 11.sp, color = Color(0xFF1D4ED8), fontWeight = FontWeight.SemiBold)
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFCCFBF1)
+                ) {
+                    Text("Cleaning", color = Color(0xFF0F766E), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            // Side-by-side buttons matching reference design ("View Details" & "Book Now")
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onViewDetails,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, Color(0xFFCBD5E1)),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color(0xFF334155))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("View Details", fontSize = 11.sp, color = Color(0xFF334155), fontWeight = FontWeight.SemiBold)
+                }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (qty == 0) {
-                    Button(
-                        onClick = { viewModel.addToCart(service) },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1D4ED8)),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
-                    ) {
-                        Text("Add +", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier
-                            .background(Color(0xFFEFF6FF), RoundedCornerShape(8.dp))
-                            .padding(4.dp)
-                    ) {
-                        IconButton(onClick = { viewModel.removeFromCart(service.id) }, modifier = Modifier.size(24.dp)) {
-                            Icon(Icons.Default.Remove, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color(0xFF1D4ED8))
-                        }
-                        Text(qty.toString(), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1D4ED8))
-                        IconButton(onClick = { viewModel.addToCart(service) }, modifier = Modifier.size(24.dp)) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color(0xFF1D4ED8))
-                        }
-                    }
+                Button(
+                    onClick = { viewModel.addToCart(service) },
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1D4ED8)),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Outlined.CalendarToday, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Book Now", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
