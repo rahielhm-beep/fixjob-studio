@@ -79,9 +79,11 @@ data class ProPartner(
 )
 
 data class UserSession(
-    val name: String = "Brian Kigozi",
-    val phone: String = "+256 772 123 456",
-    val email: String = "brian.kigozi@kampala.ug",
+    val name: String = "",
+    val phone: String = "",
+    val email: String = "",
     val suburb: String = "Kololo",
     val isPlusMember: Boolean = false
-)
+) {
+    val isLoggedIn: Boolean get() = name.isNotBlank()
+}

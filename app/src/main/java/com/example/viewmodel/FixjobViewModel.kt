@@ -63,7 +63,7 @@ data class FixjobState(
             proId = "pro_1"
         )
     ),
-    val currentUserId: String? = "user_cust_1",
+    val currentUserId: String? = null,
     val pros: List<Pro> = listOf(
         Pro(
             id = "pro_1",
