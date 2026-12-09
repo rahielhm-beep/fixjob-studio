@@ -38,12 +38,12 @@ fun ExploreNativeScreen(
 
     var showSignInDialog by remember { mutableStateOf(false) }
     var showSignUpDialog by remember { mutableStateOf(false) }
-    var signInPhone by remember { mutableStateOf("+256772123456") }
+    var signInPhone by remember { mutableStateOf("") }
 
     var signUpName by remember { mutableStateOf("") }
     var signUpPhone by remember { mutableStateOf("") }
     var signUpDivision by remember { mutableStateOf("Nakawa") }
-    var signUpNeighborhood by remember { mutableStateOf("Ntinda") }
+    var signUpNeighborhood by remember { mutableStateOf("") }
     var signUpRole by remember { mutableStateOf("CUSTOMER") }
 
     Scaffold(
@@ -225,8 +225,11 @@ fun ExploreNativeScreen(
                 }
             }
 
-            // Advanced Filters Card
+            // Advanced Filters Card with Fully Functional Dropdowns
             item {
+                var showRatingMenu by remember { mutableStateOf(false) }
+                var showPriceMenu by remember { mutableStateOf(false) }
+
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -244,22 +247,45 @@ fun ExploreNativeScreen(
                             }
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = if (state.filterRating > 0) "${state.filterRating}★+" else "All Ratings",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("Min Stars", fontSize = 10.sp) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            OutlinedTextField(
-                                value = if (state.filterMaxPrice < 999999.0) "Up to ${state.filterMaxPrice.toInt()}" else "Any Price",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("Max Rate", fontSize = 10.sp) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(8.dp)
-                            )
+                            Box(modifier = Modifier.weight(1f)) {
+                                OutlinedTextField(
+                                    value = if (state.filterRating > 0) "${state.filterRating}★+" else "All Ratings",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Min Stars", fontSize = 10.sp) },
+                                    trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.clickable { showRatingMenu = true }) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { showRatingMenu = true },
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                DropdownMenu(expanded = showRatingMenu, onDismissRequest = { showRatingMenu = false }) {
+                                    DropdownMenuItem(text = { Text("All Ratings") }, onClick = { viewModel.updateFilters(0.0, state.filterMaxPrice, state.filterReviewSearch); showRatingMenu = false })
+                                    DropdownMenuItem(text = { Text("★ 5.0 Only") }, onClick = { viewModel.updateFilters(5.0, state.filterMaxPrice, state.filterReviewSearch); showRatingMenu = false })
+                                    DropdownMenuItem(text = { Text("★ 4.5+") }, onClick = { viewModel.updateFilters(4.5, state.filterMaxPrice, state.filterReviewSearch); showRatingMenu = false })
+                                    DropdownMenuItem(text = { Text("★ 4.0+") }, onClick = { viewModel.updateFilters(4.0, state.filterMaxPrice, state.filterReviewSearch); showRatingMenu = false })
+                                }
+                            }
+
+                            Box(modifier = Modifier.weight(1f)) {
+                                OutlinedTextField(
+                                    value = if (state.filterMaxPrice < 999999.0) "Up to ${state.filterMaxPrice.toInt()}" else "Any Price",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Max Rate", fontSize = 10.sp) },
+                                    trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.clickable { showPriceMenu = true }) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { showPriceMenu = true },
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                DropdownMenu(expanded = showPriceMenu, onDismissRequest = { showPriceMenu = false }) {
+                                    DropdownMenuItem(text = { Text("Any Price") }, onClick = { viewModel.updateFilters(state.filterRating, 999999.0, state.filterReviewSearch); showPriceMenu = false })
+                                    DropdownMenuItem(text = { Text("Up to UGX 70,000") }, onClick = { viewModel.updateFilters(state.filterRating, 70000.0, state.filterReviewSearch); showPriceMenu = false })
+                                    DropdownMenuItem(text = { Text("Up to UGX 100,000") }, onClick = { viewModel.updateFilters(state.filterRating, 100000.0, state.filterReviewSearch); showPriceMenu = false })
+                                    DropdownMenuItem(text = { Text("Up to UGX 150,000") }, onClick = { viewModel.updateFilters(state.filterRating, 150000.0, state.filterReviewSearch); showPriceMenu = false })
+                                }
+                            }
                         }
                         OutlinedTextField(
                             value = state.filterReviewSearch,
@@ -340,7 +366,7 @@ fun ExploreNativeScreen(
         )
     }
 
-    // Sign Up Dialog
+    // Sign Up Dialog (Fully interactive, requires customer input)
     if (showSignUpDialog) {
         AlertDialog(
             onDismissRequest = { showSignUpDialog = false },
@@ -357,14 +383,21 @@ fun ExploreNativeScreen(
                     OutlinedTextField(
                         value = signUpPhone,
                         onValueChange = { signUpPhone = it },
-                        label = { Text("Phone Number") },
+                        label = { Text("Phone Number (+256...)") },
                         singleLine = true,
                         shape = RoundedCornerShape(8.dp)
                     )
                     OutlinedTextField(
                         value = signUpNeighborhood,
                         onValueChange = { signUpNeighborhood = it },
-                        label = { Text("Neighborhood / Area") },
+                        label = { Text("Neighborhood / Suburb (e.g. Kololo)") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    OutlinedTextField(
+                        value = signUpDivision,
+                        onValueChange = { signUpDivision = it },
+                        label = { Text("Kampala Division (e.g. Nakawa)") },
                         singleLine = true,
                         shape = RoundedCornerShape(8.dp)
                     )
@@ -389,7 +422,7 @@ fun ExploreNativeScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        if (signUpName.isNotBlank() && signUpPhone.isNotBlank()) {
+                        if (signUpName.isNotBlank() && signUpPhone.isNotBlank() && signUpNeighborhood.isNotBlank()) {
                             viewModel.signUp(signUpName, signUpPhone, signUpRole, signUpDivision, signUpNeighborhood)
                             showSignUpDialog = false
                         }

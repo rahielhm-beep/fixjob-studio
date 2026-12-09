@@ -1,0 +1,30 @@
+R_DEF: Internal format may change without notice
+local
+color black
+color purple_200
+color purple_500
+color purple_700
+color teal_200
+color teal_700
+color white
+drawable fixjob_studio_icon_1796185524159
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+mipmap ic_launcher
+mipmap ic_launcher_round
+string action_copied
+string action_copy_all
+string action_copy_file
+string action_reload
+string action_share
+string app_name
+string cd_copy_file
+string cd_reload_preview
+string cd_share_file
+string header_subtitle
+string header_title
+string nav_files
+string nav_preview
+style Theme.MyApplication
+xml backup_rules
+xml data_extraction_rules

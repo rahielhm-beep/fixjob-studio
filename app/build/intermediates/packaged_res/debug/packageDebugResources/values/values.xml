@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="white">#FFFFFFFF</color>
+    <string name="action_copied">Copied!</string>
+    <string name="action_copy_all">Copy All</string>
+    <string name="action_copy_file">Copy File</string>
+    <string name="action_reload">Reload</string>
+    <string name="action_share">Share</string>
+    <string name="app_name">Fixjob Studio</string>
+    <string name="cd_copy_file">Copy entire file content to clipboard</string>
+    <string name="cd_reload_preview">Reload live web preview</string>
+    <string name="cd_share_file">Share file content</string>
+    <string name="header_subtitle">Tap any file to inspect, copy, or share</string>
+    <string name="header_title">Separated Web Files</string>
+    <string name="nav_files">Files &amp; Copy</string>
+    <string name="nav_preview">Live Preview</string>
+    <style name="Theme.MyApplication" parent="android:Theme.DeviceDefault.NoActionBar"/>
+</resources>

@@ -1,0 +1,46 @@
+body {
+  background-color: #F8FAFC;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  background: #F8FAFC;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+#bottomNav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.modal-overlay {
+  height: var(--vvh, 100dvh);
+  top: var(--vvt, 0px);
+  bottom: auto;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.modal-card {
+  max-height: calc(var(--vvh, 100dvh) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
